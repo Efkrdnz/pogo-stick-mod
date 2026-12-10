@@ -124,10 +124,11 @@ BALL_DISPLAY = {k: HIDDEN for k in ("thirdperson_righthand", "thirdperson_leftha
                                      "firstperson_righthand", "firstperson_lefthand")}
 
 
-def ball_texture(size=32):
-    """A shaded red sphere with a soft shadow edge and a glossy highlight."""
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    px = img.load()
+def ball_textures(size=32):
+    """A grey shaded sphere (tinted with the ball's dye colour in game) and a separate white shine layer."""
+    base = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    shine = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    bp, sp = base.load(), shine.load()
     c, r = (size - 1) / 2, size / 2 - 1
     lx, ly, lz = -0.45, -0.6, 0.66
     ln = math.sqrt(lx * lx + ly * ly + lz * lz)
@@ -139,24 +140,28 @@ def ball_texture(size=32):
                 continue
             dz = math.sqrt(1 - d2)
             lam = max(0.0, (dx * lx + dy * ly + dz * lz) / ln)
-            spec = lam ** 24
-            shade = 0.35 + 0.65 * lam
-            rgb = [0.9 * shade + spec, 0.13 * shade + spec, 0.17 * shade + spec]
+            shade = 0.45 + 0.55 * lam
             if d2 > 0.86:  # dark rim so it reads at 16x16
-                rgb = [v * 0.6 for v in rgb]
-            px[x, y] = tuple(max(0, min(255, round(v * 255))) for v in rgb) + (255,)
-    return img
+                shade *= 0.6
+            g = round(min(1.0, shade) * 255)
+            bp[x, y] = (g, g, g, 255)
+            spec = lam ** 24
+            if spec > 0.05:
+                sp[x, y] = (255, 255, 255, round(min(1.0, spec * 1.3) * 255))
+    return base, shine
 
 
 def ball():
     model = {
         "parent": "minecraft:item/generated",
-        "textures": {"layer0": "goofypogo:item/bouncy_ball"},
+        "textures": {"layer0": "goofypogo:item/bouncy_ball", "layer1": "goofypogo:item/bouncy_ball_shine"},
         "display": BALL_DISPLAY,
     }
     with open(os.path.join(ROOT, "models", "item", "bouncy_ball.json"), "w") as f:
         json.dump(model, f, indent=2)
-    ball_texture().save(os.path.join(ROOT, "textures", "item", "bouncy_ball.png"))
+    base, shine = ball_textures()
+    base.save(os.path.join(ROOT, "textures", "item", "bouncy_ball.png"))
+    shine.save(os.path.join(ROOT, "textures", "item", "bouncy_ball_shine.png"))
     print("wrote the bouncy ball sprite")
 
 

@@ -7,6 +7,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /** Everything that differs between Minecraft versions lives behind this class (1.20.1). */
 public final class Compat {
@@ -21,7 +22,8 @@ public final class Compat {
     }
 
     public static Item createPogoStick(PogoTier tier) {
-        return new PogoStickItem(tier, new Item.Properties().stacksTo(1));
+        Item.Properties properties = new Item.Properties().stacksTo(1);
+        return tier.ball ? new BouncyBallItem(tier, properties) : new PogoStickItem(tier, properties);
     }
 
     public static SoundEvent sound(String name) {
@@ -30,5 +32,10 @@ public final class Compat {
 
     public static void stompDamage(LivingEntity victim, Player attacker, float amount) {
         victim.hurt(attacker.damageSources().playerAttack(attacker), amount);
+    }
+
+    /** The bouncy ball's colour: its dye, or green. */
+    public static int ballColor(ItemStack stack) {
+        return stack.getItem() instanceof BouncyBallItem ball ? ball.getColor(stack) : GoofyPogo.BALL_GREEN;
     }
 }

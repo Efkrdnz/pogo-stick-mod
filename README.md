@@ -77,11 +77,13 @@ spring charges much faster, the way gold tools mine faster. The tooltip shows ea
 
 Jump power scales the normal bounce, the charged jump and wall jumps.
 
-The **Bouncy Ball** is the odd one out: a big glossy red ball you straddle and hug, leaning over it with your
+The **Bouncy Ball** is the odd one out: a big glossy green ball you straddle and hug, leaning over it with your
 arms around it and your legs wrapped round its sides. It bounces higher than any stick and loses less height per bounce, but charging barely
 helps, so it's for bouncing around, not for big charged jumps. Right click squeaks instead of honking.
 The ball is drawn in code as a smooth shaded sphere (`client/BallMesh` plus each version's `BallLayer`), not as a
 blocky item model; in the inventory it's a round sprite.
+The ball is green until you dye it: put it in a crafting grid with any dyes, like leather armour. The
+sphere you ride and the inventory icon both take the colour.
 
 ```
 M M M      M = the material (copper ingot, iron ingot, gold ingot or diamond)

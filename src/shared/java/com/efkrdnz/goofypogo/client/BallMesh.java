@@ -11,8 +11,7 @@ public final class BallMesh {
     public static final float CX = 0f, CY = 17f / 16f, CZ = -4.5f / 16f, RADIUS = 10f / 16f;
     private static final int RINGS = 18, SEGMENTS = 32;
 
-    // Base rubber red, and the direction the shine faces (up, front, a bit left; y is down here).
-    private static final float[] RED = {0.88f, 0.12f, 0.16f};
+    // The direction the shine faces (up, front, a bit left; y is down here).
     private static final float HX = 0.35f, HY = -0.8f, HZ = -0.48f;
 
     /** Receives one vertex: position, ARGB colour, texture uv and normal. Quads come in groups of four. */
@@ -21,12 +20,13 @@ public final class BallMesh {
     }
 
     private static final float[] VERTS; // x, y, z, nx, ny, nz per vertex, 4 vertices per quad
-    private static final int[] COLORS;
+    private static final float[] GLOW, SPEC;
 
     static {
         int quads = RINGS * SEGMENTS;
         VERTS = new float[quads * 4 * 6];
-        COLORS = new int[quads * 4];
+        GLOW = new float[quads * 4];
+        SPEC = new float[quads * 4];
         float hl = (float) Math.sqrt(HX * HX + HY * HY + HZ * HZ);
         int v = 0;
         for (int r = 0; r < RINGS; r++) {
@@ -46,12 +46,9 @@ public final class BallMesh {
                     VERTS[i + 3] = nx;
                     VERTS[i + 4] = ny;
                     VERTS[i + 5] = nz;
-                    float spec = (float) Math.pow(Math.max(0f, (nx * HX + ny * HY + nz * HZ) / hl), 18);
-                    float glow = (float) Math.pow(Math.max(0f, (nx * HX + ny * HY + nz * HZ) / hl), 3) * 0.18f;
-                    int red = clamp(RED[0] + glow + spec);
-                    int green = clamp(RED[1] + glow * 0.5f + spec);
-                    int blue = clamp(RED[2] + glow * 0.5f + spec);
-                    COLORS[v] = 0xFF000000 | red << 16 | green << 8 | blue;
+                    float facing = Math.max(0f, (nx * HX + ny * HY + nz * HZ) / hl);
+                    SPEC[v] = (float) Math.pow(facing, 18);
+                    GLOW[v] = (float) Math.pow(facing, 3) * 0.18f;
                     v++;
                 }
             }
@@ -64,11 +61,14 @@ public final class BallMesh {
         return Math.max(0, Math.min(255, Math.round(f * 255)));
     }
 
-    /** Sends every quad of the sphere to the sink. */
-    public static void emit(Sink sink) {
-        for (int v = 0; v < COLORS.length; v++) {
+    /** Sends every quad of the sphere to the sink, in the given RGB colour. */
+    public static void emit(int rgb, Sink sink) {
+        float r = (rgb >> 16 & 255) / 255f, g = (rgb >> 8 & 255) / 255f, b = (rgb & 255) / 255f;
+        for (int v = 0; v < SPEC.length; v++) {
             int i = v * 6;
-            sink.vertex(VERTS[i], VERTS[i + 1], VERTS[i + 2], COLORS[v], 0.5f, 0.5f, VERTS[i + 3], VERTS[i + 4], VERTS[i + 5]);
+            float glow = GLOW[v], spec = SPEC[v];
+            int argb = 0xFF000000 | clamp(r * (1 + glow) + spec) << 16 | clamp(g * (1 + glow) + spec) << 8 | clamp(b * (1 + glow) + spec);
+            sink.vertex(VERTS[i], VERTS[i + 1], VERTS[i + 2], argb, 0.5f, 0.5f, VERTS[i + 3], VERTS[i + 4], VERTS[i + 5]);
         }
     }
 }

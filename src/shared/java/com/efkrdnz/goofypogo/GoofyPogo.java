@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 /** Loader-independent entry point. Loader modules call {@link #init()} and register {@link #createItem}. */
 public final class GoofyPogo {
     public static final String MOD_ID = "goofypogo";
+    /** The bouncy ball's colour until it is dyed. */
+    public static final int BALL_GREEN = 0x3DBE3D;
     public static final Logger LOG = LoggerFactory.getLogger("GoofyPogo");
 
     private static final Map<PogoTier, Item> STICKS = new EnumMap<>(PogoTier.class);
@@ -51,6 +53,14 @@ public final class GoofyPogo {
     }
 
     /** The tier of the stick in the main hand, else the off hand, else null. */
+    /** The pogo stick or ball the player holds (main hand first), or an empty stack. */
+    public static ItemStack heldPogo(Player player) {
+        ItemStack main = player.getItemInHand(InteractionHand.MAIN_HAND);
+        if (tierOf(main) != null) return main;
+        ItemStack off = player.getItemInHand(InteractionHand.OFF_HAND);
+        return tierOf(off) != null ? off : ItemStack.EMPTY;
+    }
+
     public static PogoTier heldTier(Player player) {
         PogoTier tier = tierOf(player.getItemInHand(InteractionHand.MAIN_HAND));
         return tier != null ? tier : tierOf(player.getItemInHand(InteractionHand.OFF_HAND));

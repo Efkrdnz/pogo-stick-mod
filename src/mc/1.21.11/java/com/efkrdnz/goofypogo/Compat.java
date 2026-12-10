@@ -8,6 +8,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 
 /** Everything that differs between Minecraft versions lives behind this class (1.21.11). */
 public final class Compat {
@@ -33,5 +35,10 @@ public final class Compat {
         if (victim.level() instanceof ServerLevel level) {
             victim.hurtServer(level, attacker.damageSources().playerAttack(attacker), amount);
         }
+    }
+
+    /** The bouncy ball's colour: its dye, or green. */
+    public static int ballColor(ItemStack stack) {
+        return DyedItemColor.getOrDefault(stack, GoofyPogo.BALL_GREEN) & 0xFFFFFF;
     }
 }

@@ -1,6 +1,7 @@
 package com.efkrdnz.goofypogo.client;
 
 import com.efkrdnz.goofypogo.Compat;
+import com.efkrdnz.goofypogo.GoofyPogo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.PlayerModel;
@@ -26,7 +27,7 @@ public class BallLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         if (player.isInvisible() || !PogoClient.ridesBall(player)) return;
         VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(TEXTURE));
         PoseStack.Pose pose = poseStack.last();
-        BallMesh.emit((x, y, z, argb, u, v, nx, ny, nz) -> vc.addVertex(pose, x, y, z)
+        BallMesh.emit(Compat.ballColor(GoofyPogo.heldPogo(player)), (x, y, z, argb, u, v, nx, ny, nz) -> vc.addVertex(pose, x, y, z)
                 .setColor(argb >> 16 & 255, argb >> 8 & 255, argb & 255, 255).setUv(u, v)
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz));
     }

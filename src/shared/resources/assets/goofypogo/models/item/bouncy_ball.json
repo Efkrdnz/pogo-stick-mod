@@ -1,7 +1,8 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "goofypogo:item/bouncy_ball"
+    "layer0": "goofypogo:item/bouncy_ball",
+    "layer1": "goofypogo:item/bouncy_ball_shine"
   },
   "display": {
     "thirdperson_righthand": {

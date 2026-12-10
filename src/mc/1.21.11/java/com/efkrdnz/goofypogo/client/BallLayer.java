@@ -24,7 +24,7 @@ public class BallLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         float[] p = ((PogoPoseHolder) state).goofypogo$getPose();
         if (state.isInvisible || p == null || p[4] <= 0) return;
         collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(TEXTURE), (pose, vc) ->
-                BallMesh.emit((x, y, z, argb, u, v, nx, ny, nz) -> vc.addVertex(pose, x, y, z)
+                BallMesh.emit((int) p[5], (x, y, z, argb, u, v, nx, ny, nz) -> vc.addVertex(pose, x, y, z)
                         .setColor(argb >> 16 & 255, argb >> 8 & 255, argb & 255, 255).setUv(u, v)
                         .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz)));
     }

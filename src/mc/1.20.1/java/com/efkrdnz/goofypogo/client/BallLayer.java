@@ -1,6 +1,7 @@
 package com.efkrdnz.goofypogo.client;
 
 import com.efkrdnz.goofypogo.Compat;
+import com.efkrdnz.goofypogo.GoofyPogo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import org.joml.Matrix3f;
@@ -29,7 +30,7 @@ public class BallLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<Abs
         VertexConsumer vc = buffers.getBuffer(RenderType.entitySolid(TEXTURE));
         Matrix4f pose = poseStack.last().pose();
         Matrix3f normal = poseStack.last().normal();
-        BallMesh.emit((x, y, z, argb, u, v, nx, ny, nz) -> vc.vertex(pose, x, y, z)
+        BallMesh.emit(Compat.ballColor(GoofyPogo.heldPogo(player)), (x, y, z, argb, u, v, nx, ny, nz) -> vc.vertex(pose, x, y, z)
                 .color(argb >> 16 & 255, argb >> 8 & 255, argb & 255, 255).uv(u, v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(normal, nx, ny, nz).endVertex());
     }

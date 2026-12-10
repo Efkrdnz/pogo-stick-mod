@@ -1,5 +1,6 @@
 package com.efkrdnz.goofypogo.client;
 
+import com.efkrdnz.goofypogo.Compat;
 import com.efkrdnz.goofypogo.GoofyPogo;
 import com.efkrdnz.goofypogo.PogoTier;
 import com.efkrdnz.goofypogo.PogoConfig;
@@ -67,7 +68,8 @@ public final class PogoClient {
             squash = (float) Math.sin(k * Math.PI);
         }
         PogoTier tier = GoofyPogo.heldTier(player);
-        return new float[] {(float) tx, (float) tz, squash, riderCharge(player), tier != null && tier.ball ? 1f : 0f};
+        return new float[] {(float) tx, (float) tz, squash, riderCharge(player), tier != null && tier.ball ? 1f : 0f,
+                Compat.ballColor(GoofyPogo.heldPogo(player))};
     }
 
     /** How far the rider floats: on the stick's pegs, or on top of the ball. */

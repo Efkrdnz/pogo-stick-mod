@@ -20,6 +20,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.DyeableLeatherItem;
+import net.minecraft.world.item.DyeItem;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -87,7 +90,10 @@ public final class DevTest {
     private static void pose46(Minecraft mc, int s) {
         if (s == 46) {
             // Then the same shots riding the bouncy ball.
-            onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL))));
+            onServer(mc, (server, sp) -> {
+                sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)));
+                sp.getInventory().setItem(4, dyedBall());
+            });
             mc.setScreen(null);
         }
         if (s == 96) {
@@ -192,7 +198,7 @@ public final class DevTest {
             KeyMapping.click(mc.options.keyAttack.getDefaultKey()); // toggle it back on
         }
         if (s == 906) mc.player.setXRot(10f);
-        if (s == 910) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL))));
+        if (s == 910) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, dyedBall()));
         if (s == 930) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (s == 860) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND))));
         if (s == 625) mc.player.setDeltaMovement(0.35, 0.6, 0); // shove toward the +x wall
@@ -239,5 +245,14 @@ public final class DevTest {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /** A bouncy ball dyed blue through the same code the dye recipe uses. */
+    private static ItemStack dyedBall() {
+        ItemStack stack = DyeableLeatherItem.dyeArmor(new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)), java.util.List.of((DyeItem) Items.BLUE_DYE));
+        System.out.println("POGOTEST dye ball empty=" + stack.isEmpty()
+                + " color=" + String.format("%06X", com.efkrdnz.goofypogo.Compat.ballColor(stack))
+                + " green=" + String.format("%06X", com.efkrdnz.goofypogo.Compat.ballColor(new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)))));
+        return stack;
     }
 }
