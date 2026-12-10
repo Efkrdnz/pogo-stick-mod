@@ -11,8 +11,11 @@ are copied. Only the idea that a pogo stick should be hard to control and very f
 
 | Minecraft | Fabric | Forge | NeoForge |
 |-----------|:------:|:-----:|:--------:|
+| 1.21.11   |   ✅   |       |    ✅    |
 | 1.21.1    |   ✅   |       |    ✅    |
 | 1.20.1    |   ✅   |  ✅   |          |
+
+Every one of these is built and then played by an automated playtest in a real game client (see below).
 
 The Fabric builds need Fabric API. The mod has to be installed on both the server and the client,
 because the item must exist on both sides.
@@ -84,7 +87,8 @@ All targets compile from the same source tree. Each target picks the folders it 
 
 ```
 src/shared/           game logic, mixins, assets (every target)
-src/mc/<version>/     the few things that differ per Minecraft version (Compat, item, Gui hook, recipes)
+src/mc/<version>/     the few things that differ per Minecraft version (Compat, item, HUD hook,
+                      player-model mixin, recipes, goofypogo.version.mixins.json)
 src/loader/<loader>/  entrypoints and mod metadata per loader
 targets/<mc>-<loader>/gradle.properties   versions + which src folders to use
 tools/                scripts that synthesize the sounds and draw the textures
@@ -98,6 +102,12 @@ damage. So there is no custom networking, which keeps the mod easy to port.
 
 ### Automated playtest
 
-`./gradlew :1.21.1-fabric:runClient -Ptargets=1.21.1-fabric -Pdevtest` creates a flat world, gives you the
-stick, presses keys on a script, logs every tick to `run/pogotest.csv` and saves screenshots. The harness
-in `src/devtest` is never included in normal builds.
+```bash
+tools/playtest.sh 1.21.1-neoforge
+```
+
+This launches the real game client in a virtual display (needs `xvfb-run`). It creates a flat world, puts the
+stick in your hand and presses keys on a script: idle bounces, a lean, a charged super bounce, a timed PERFECT,
+Ctrl hops, a pig stomp, an over-lean bail and a wall ricochet. Every tick goes to
+`targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
+is only compiled with `-Pdevtest` and is never in a release jar.

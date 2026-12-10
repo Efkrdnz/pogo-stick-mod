@@ -22,7 +22,7 @@ loom {
     silentMojangMappingsLicense()
     if (loader == "forge") {
         forge {
-            mixinConfig "goofypogo.mixins.json"
+            mixinConfig "goofypogo.mixins.json", "goofypogo.version.mixins.json"
         }
     }
     runs {
@@ -73,9 +73,13 @@ def expandProps = [
         java_version     : javaVersion,
 ]
 
+def templated = ["fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "goofypogo.mixins.json",
+                 "goofypogo.gui.mixins.json", "goofypogo.version.mixins.json", "pack.mcmeta"]
+
 processResources {
     inputs.properties(expandProps)
-    filesMatching(["fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "goofypogo.mixins.json", "goofypogo.gui.mixins.json", "pack.mcmeta"]) {
+    inputs.property("templated", templated)
+    filesMatching(templated) {
         expand(expandProps)
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

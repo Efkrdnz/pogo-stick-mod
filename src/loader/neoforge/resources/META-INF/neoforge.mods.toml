@@ -16,6 +16,9 @@ config = "goofypogo.mixins.json"
 [[mixins]]
 config = "goofypogo.gui.mixins.json"
 
+[[mixins]]
+config = "goofypogo.version.mixins.json"
+
 [[dependencies.${mod_id}]]
 modId = "neoforge"
 type = "required"

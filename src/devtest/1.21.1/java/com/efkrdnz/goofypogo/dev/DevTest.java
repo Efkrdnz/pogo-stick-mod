@@ -49,7 +49,7 @@ public final class DevTest {
 
     private static void tick(Minecraft mc) {
         if (mc.player == null || mc.level == null) {
-            if (!worldRequested && mc.screen instanceof TitleScreen) {
+            if (!worldRequested && mc.screen instanceof TitleScreen && mc.getOverlay() == null) {
                 worldRequested = true;
                 mc.options.pauseOnLostFocus = false;
                 String name = "pogotest" + System.currentTimeMillis();

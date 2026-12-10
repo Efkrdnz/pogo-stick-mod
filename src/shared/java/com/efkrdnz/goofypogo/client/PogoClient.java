@@ -6,7 +6,6 @@ import com.efkrdnz.goofypogo.PogoHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import net.minecraft.world.entity.player.Player;
@@ -39,12 +38,9 @@ public final class PogoClient {
         pose.mulPose(Axis.XP.rotation((float) -t[1] * scale * 0.35f));
     }
 
-    /**
-     * Third-person model: lean with the stick, squash on landing, flip on a bail. Your own lean comes from the
-     * physics; other players' lean is guessed from how fast they move sideways.
-     */
-    public static void tiltModel(AbstractClientPlayer player, PoseStack pose, float partial) {
-        if (!GoofyPogo.isOnPogo(player)) return;
+    /** Pose of a pogo rider's model for one frame, or null if they are not on a pogo. */
+    public static float[] modelPose(Player player, float partial) {
+        if (!GoofyPogo.isOnPogo(player)) return null;
         double tx, tz;
         Minecraft mc = Minecraft.getInstance();
         boolean local = player == mc.player && PogoPhysics.isActive();
@@ -53,27 +49,36 @@ public final class PogoClient {
             tx = world[0];
             tz = world[1];
         } else {
+            // Other players: guess the lean from how fast they move sideways.
             tx = Mth.clamp((player.getX() - player.xo) * 1.2, -0.7, 0.7);
             tz = Mth.clamp((player.getZ() - player.zo) * 1.2, -0.7, 0.7);
         }
-        double angle = Math.hypot(tx, tz);
+        float spin = local ? PogoPhysics.spinDegrees(partial) : 0f;
+        float squash = 0f;
+        if (local && PogoPhysics.squashTicks() > 0) {
+            float k = Math.max(0f, (PogoPhysics.squashTicks() - partial) / 4f);
+            squash = (float) Math.sin(k * Math.PI);
+        }
+        return new float[] {(float) tx, (float) tz, spin, squash};
+    }
+
+    /** Third-person model: lean with the stick, squash on landing, flip on a bail. */
+    public static void applyModelPose(PoseStack pose, float[] p) {
+        if (p == null) return;
+        double angle = Math.hypot(p[0], p[1]);
         if (angle > 1e-4) {
             // Rotating "up" about (tz, 0, -tx) tips the head toward (tx, tz).
-            pose.mulPose(new Quaternionf().rotateAxis((float) angle, (float) (tz / angle), 0f, (float) (-tx / angle)));
+            pose.mulPose(new Quaternionf().rotateAxis((float) angle, (float) (p[1] / angle), 0f, (float) (-p[0] / angle)));
         }
-        if (local) {
-            float spin = PogoPhysics.spinDegrees(partial);
-            if (spin != 0f) {
-                pose.translate(0, 0.9, 0);
-                pose.mulPose(Axis.XP.rotationDegrees(spin));
-                pose.translate(0, -0.9, 0);
-            }
-            int squash = PogoPhysics.squashTicks();
-            if (squash > 0) {
-                float k = (squash - partial) / 4f;
-                float s = (float) Math.sin(Math.max(0, k) * Math.PI);
-                pose.scale(1f + 0.18f * s, 1f - 0.28f * s, 1f + 0.18f * s);
-            }
+        if (p[2] != 0f) {
+            pose.translate(0, 0.9, 0);
+            pose.mulPose(Axis.XP.rotationDegrees(p[2]));
+            pose.translate(0, -0.9, 0);
         }
+        if (p[3] > 0f) pose.scale(1f + 0.18f * p[3], 1f - 0.28f * p[3], 1f + 0.18f * p[3]);
+    }
+
+    public static void tiltModel(Player player, PoseStack pose, float partial) {
+        applyModelPose(pose, modelPose(player, partial));
     }
 }

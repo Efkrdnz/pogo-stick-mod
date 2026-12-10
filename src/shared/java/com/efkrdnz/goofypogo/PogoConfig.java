@@ -16,6 +16,11 @@ import java.nio.file.Paths;
 public final class PogoConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static PogoConfig instance = new PogoConfig();
+    /** Bump when defaults change in a way old config files should not override. */
+    private static final int CURRENT_VERSION = 1;
+
+    /** Config format version. Files from an older version are backed up and replaced with the new defaults. */
+    public int configVersion = CURRENT_VERSION;
 
     // --- Bouncing ---
     /** Upward speed of a plain bounce. A vanilla jump is 0.42. */
@@ -91,7 +96,12 @@ public final class PogoConfig {
             if (Files.exists(path)) {
                 try (Reader r = Files.newBufferedReader(path)) {
                     PogoConfig loaded = GSON.fromJson(r, PogoConfig.class);
-                    if (loaded != null) instance = loaded;
+                    if (loaded != null && loaded.configVersion == CURRENT_VERSION) {
+                        instance = loaded;
+                    } else {
+                        Files.copy(path, path.resolveSibling(path.getFileName() + ".old"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        GoofyPogo.LOG.info("Old pogo config backed up to {}.old; the physics defaults changed", path.getFileName());
+                    }
                 }
             }
             Files.createDirectories(path.getParent());

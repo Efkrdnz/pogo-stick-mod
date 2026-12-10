@@ -12,7 +12,7 @@
     "main": ["com.efkrdnz.goofypogo.fabric.GoofyPogoFabric"],
     "client": ["com.efkrdnz.goofypogo.fabric.GoofyPogoFabricClient"]
   },
-  "mixins": ["goofypogo.mixins.json", "goofypogo.gui.mixins.json"],
+  "mixins": ["goofypogo.mixins.json", "goofypogo.gui.mixins.json", "goofypogo.version.mixins.json"],
   "depends": {
     "fabricloader": ">=0.15.0",
     "fabric-api": "*",
