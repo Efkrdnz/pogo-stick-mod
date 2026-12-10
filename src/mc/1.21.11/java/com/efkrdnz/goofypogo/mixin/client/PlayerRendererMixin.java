@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
 import com.efkrdnz.goofypogo.client.PogoPoseHolder;
+import com.efkrdnz.goofypogo.client.BallLayer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -28,5 +30,11 @@ public abstract class PlayerRendererMixin {
             at = @At("HEAD"))
     private void goofypogo$tiltModel(AvatarRenderState state, PoseStack pose, float bodyRot, float scale, CallbackInfo ci) {
         PogoClient.applyModelPose(pose, ((PogoPoseHolder) state).goofypogo$getPose());
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void goofypogo$addBallLayer(EntityRendererProvider.Context context, boolean slim, CallbackInfo ci) {
+        ((LivingEntityRendererAccessor) this).goofypogo$addLayer(new BallLayer((AvatarRenderer) (Object) this));
     }
 }

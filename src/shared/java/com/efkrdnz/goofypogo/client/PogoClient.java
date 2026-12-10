@@ -140,6 +140,13 @@ public final class PogoClient {
         leftLeg.zRot = -1.05f;
     }
 
+    /** True while this player rides the bouncy ball (its sphere is drawn by BallLayer). */
+    public static boolean ridesBall(Player player) {
+        if (!GoofyPogo.isOnPogo(player)) return false;
+        PogoTier tier = GoofyPogo.heldTier(player);
+        return tier != null && tier.ball;
+    }
+
     /** Charge used to pose a rider; only the local player has one. */
     public static float riderCharge(Player player) {
         return player == Minecraft.getInstance().player ? PogoPhysics.chargeFraction() : 0f;

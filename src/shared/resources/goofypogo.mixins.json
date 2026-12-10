@@ -4,6 +4,6 @@
   "package": "com.efkrdnz.goofypogo.mixin",
   "compatibilityLevel": "${java_compat}",
   "mixins": ["LivingEntityMixin", "PlayerMixin"],
-  "client": ["client.LocalPlayerMixin", "client.GameRendererMixin", "client.MinecraftMixin"],
+  "client": ["client.LocalPlayerMixin", "client.GameRendererMixin", "client.MinecraftMixin", "client.LivingEntityRendererAccessor"],
   "injectors": { "defaultRequire": 1 }
 }
