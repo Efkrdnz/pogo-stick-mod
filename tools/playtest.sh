@@ -21,7 +21,7 @@ if [ -f "$RUN/pogotest.csv" ]; then
   python3 - "$RUN/pogotest.csv" <<'PY'
 import sys
 rows=[l.rstrip('\n').split(',') for l in open(sys.argv[1])][1:]
-pops=[(p[0], ','.join(p[10:])) for p in rows if ','.join(p[10:])]
+pops=[(p[0], ','.join(p[9:])) for p in rows if ','.join(p[9:])]
 bounces=sum(1 for p in rows if p[7]=='true')
 print(f"ticks={len(rows)} ground_ticks={bounces} max_y={max(float(p[2]) for p in rows):.1f}")
 print("popups:", pops)

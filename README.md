@@ -25,15 +25,16 @@ because the item must exist on both sides.
 | Input | What it does |
 |-------|--------------|
 | Hold the Pogo Stick (either hand) | You are now on the pogo. Landing bounces you automatically. |
-| **W A S D** | Lean the stick. The stick behaves like an inverted pendulum: it keeps tipping the way it leans, so counter-steer. |
-| **Space** (hold) | Compress the spring. A full charge adds a lot of height to the next bounce. |
-| **Space** (tap right before landing) | **PERFECT!** bounce, x1.3 power. |
-| **Ctrl** (sprint key) | Careful "slow jump". Small hops for precise footing, and most of your momentum is absorbed. |
+| **W / S** | Tip the stick forward / back. It behaves like an inverted pendulum and keeps tipping the way it leans, so you have to catch it. |
+| **A / D** | Turn left / right. The stick turns with you, and turning in mid-air bends your flight path. |
+| **Space** (hold) | Squash the spring. You stay planted while it charges. **Release** to launch, or keep holding and it lets go by itself after **3 seconds** at full power. The longer the charge, the bigger the jump. |
+| **Space** (land holding it, release instantly) | **PERFECT!** You keep your landing energy and get x1.3 on top. |
+| **Ctrl** (sprint key) | Careful "slow jump": small hops for precise footing, and most of your momentum is absorbed. |
 | Right click | Honk the horn. Nearby mobs jump in fright. |
 
 Every bounce throws you along the stick's axis, so your lean *is* your launch direction. You keep most of
 your horizontal momentum through each bounce, and a high fall springs you back up high (82% restitution).
-Chain bounces to build speed and height.
+While you're charging, the stick still wobbles: keep it balanced, or you'll tip over before you even jump.
 
 ### The goofy parts
 
@@ -107,7 +108,7 @@ tools/playtest.sh 1.21.1-neoforge
 ```
 
 This launches the real game client in a virtual display (needs `xvfb-run`). It creates a flat world, puts the
-stick in your hand and presses keys on a script: idle bounces, a lean, a charged super bounce, a timed PERFECT,
-Ctrl hops, a pig stomp, an over-lean bail and a wall ricochet. Every tick goes to
+stick in your hand and presses keys on a script: idle bounces, a lean, a turn, a short charge, a full 3-second
+auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, an over-lean bail and wall ricochets in a stone pen. Every tick goes to
 `targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
 is only compiled with `-Pdevtest` and is never in a release jar.

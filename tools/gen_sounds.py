@@ -102,6 +102,15 @@ def wheee():
     return (osc(freq, (1.0, 0.08)) + breath) * shape * 0.6
 
 
+def creak():
+    """A short squeaky-spring creak; the mod pitches it up as the charge builds."""
+    t = t_axis(0.28)
+    freq = 380 + 140 * t / t[-1] + 30 * np.sin(2 * np.pi * 23 * t)
+    grain = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 38 * t))
+    tone = np.tanh(osc(freq, (1.0, 0.7, 0.5, 0.3, 0.2)) * 2.0)
+    return tone * grain * np.sin(np.pi * t / t[-1]) ** 0.5 * 0.6
+
+
 def write(name, data):
     data = data / max(1e-9, np.max(np.abs(data))) * 0.89
     pcm = (data * 32767).astype(np.int16)
@@ -130,4 +139,5 @@ if __name__ == "__main__":
     write("squeak2", squeak(2))
     write("honk", honk())
     write("wheee", wheee())
+    write("creak", creak())
     print("sounds written to", os.path.abspath(OUT))

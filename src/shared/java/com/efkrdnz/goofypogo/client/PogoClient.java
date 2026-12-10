@@ -31,6 +31,12 @@ public final class PogoClient {
         if (mc.player == null || !PogoPhysics.isActive() || !mc.options.getCameraType().isFirstPerson()) return;
         float spin = PogoPhysics.spinDegrees(partial);
         if (spin != 0f) pose.mulPose(Axis.ZP.rotationDegrees(spin));
+        float charge = PogoPhysics.chargeFraction();
+        if (charge > 0.6f) {
+            // The spring is about to blow: the view trembles.
+            float shake = (charge - 0.6f) * 2.5f;
+            pose.mulPose(Axis.ZP.rotationDegrees((float) Math.sin((mc.player.tickCount + partial) * 2.7) * shake));
+        }
         if (!PogoConfig.get().cameraTilt) return;
         double[] t = PogoPhysics.viewTilt(partial, mc.player.getViewYRot(partial));
         float scale = (float) PogoConfig.get().cameraTiltScale;
@@ -55,7 +61,9 @@ public final class PogoClient {
         }
         float spin = local ? PogoPhysics.spinDegrees(partial) : 0f;
         float squash = 0f;
-        if (local && PogoPhysics.squashTicks() > 0) {
+        if (local && PogoPhysics.isCompressing()) {
+            squash = 0.25f + 0.75f * PogoPhysics.chargeFraction();
+        } else if (local && PogoPhysics.squashTicks() > 0) {
             float k = Math.max(0f, (PogoPhysics.squashTicks() - partial) / 4f);
             squash = (float) Math.sin(k * Math.PI);
         }

@@ -17,7 +17,7 @@ public final class PogoConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static PogoConfig instance = new PogoConfig();
     /** Bump when defaults change in a way old config files should not override. */
-    private static final int CURRENT_VERSION = 1;
+    private static final int CURRENT_VERSION = 2;
 
     /** Config format version. Files from an older version are backed up and replaced with the new defaults. */
     public int configVersion = CURRENT_VERSION;
@@ -27,27 +27,33 @@ public final class PogoConfig {
     public double baseBounce = 0.62;
     /** Fraction of your landing speed that you get back. 1.0 would be a perfect spring. */
     public double restitution = 0.82;
-    /** Extra speed added by a full charge (hold jump while in the air). */
-    public double chargeBoost = 0.55;
-    /** Ticks of holding jump to reach a full charge. */
-    public int chargeTicks = 18;
+    /** Launch speed of a fully charged jump (hold Space on the ground for the whole charge time). */
+    public double maxChargedBounce = 1.6;
+    /** Ticks to reach a full charge; the spring lets go by itself at that point. 60 ticks = 3 seconds. */
+    public int chargeTicks = 60;
     /** Bounce speed while holding sprint (Ctrl): the "slow jump" for careful hops. */
     public double dampenedBounce = 0.34;
-    /** Multiplier when you press jump right before landing. */
+    /** Multiplier for a PERFECT: land holding Space and release it almost immediately. */
     public double perfectMultiplier = 1.3;
-    /** How many ticks before landing a jump press still counts as perfect. */
-    public int perfectWindow = 4;
+    /** Release Space within this many ticks of landing for a PERFECT. */
+    public int perfectWindow = 3;
     /** Hard cap on the bounce speed so you do not leave the atmosphere. Usually. */
     public double maxBounce = 2.4;
 
     // --- Leaning ---
-    /** How fast your lean input rotates the stick. */
+    /** How fast A and D turn you, in degrees per tick. */
+    public double turnSpeed = 5.0;
+    /** Share of an airborne turn that also turns your flight direction. */
+    public double airSteer = 0.7;
+    /** Self-centering of sideways wobble (you cannot lean sideways, only turn). */
+    public double sideBalance = 0.03;
+    /** How fast W and S tip the stick forward and back. */
     public double leanAcceleration = 0.0065;
     /** Inverted-pendulum wobble: how strongly a tilted stick wants to keep tipping over. */
     public double topple = 0.010;
     /** Angular damping per tick (1.0 = none). */
     public double leanDamping = 0.86;
-    /** Self-righting when you let go of every lean key. */
+    /** Forward/back self-righting when you let go of W and S. */
     public double autoBalance = 0.018;
     /** Random "the stick has a mind of its own" kick applied on every bounce. */
     public double veer = 0.018;

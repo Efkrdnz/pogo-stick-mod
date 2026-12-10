@@ -1,6 +1,6 @@
 {
   "item.goofypogo.pogo_stick": "Pogo Stick",
-  "item.goofypogo.pogo_stick.desc": "Hold to ride. WASD leans, Space charges, Ctrl for a careful hop, right click to honk.",
+  "item.goofypogo.pogo_stick.desc": "Hold to ride. W/S lean, A/D turn, hold Space to charge (release or wait 3s), Ctrl for a careful hop, right click to honk.",
   "subtitles.goofypogo.boing": "Pogo boings",
   "subtitles.goofypogo.boing_big": "Pogo BOINGS",
   "subtitles.goofypogo.bonk": "Someone bails",
@@ -8,5 +8,6 @@
   "subtitles.goofypogo.ricochet": "Pogo ricochets",
   "subtitles.goofypogo.squeak": "Something gets stomped",
   "subtitles.goofypogo.honk": "Pogo honks",
-  "subtitles.goofypogo.wheee": "Wheee!"
+  "subtitles.goofypogo.wheee": "Wheee!",
+  "subtitles.goofypogo.creak": "Pogo spring creaks"
 }

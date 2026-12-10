@@ -15,6 +15,7 @@ public final class PogoSounds {
     public static final SoundEvent SQUEAK = Compat.sound("squeak");
     public static final SoundEvent HONK = Compat.sound("honk");
     public static final SoundEvent WHEEE = Compat.sound("wheee");
+    public static final SoundEvent CREAK = Compat.sound("creak");
 
     private PogoSounds() {}
 }

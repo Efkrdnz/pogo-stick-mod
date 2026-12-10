@@ -76,10 +76,15 @@ public final class DevTest {
         if (s == 0) open(mc);
 
         // Script (ticks after setup)
-        up.setDown(s >= 80 && s < 86);                               // a short forward lean
-        jump.setDown((s >= 170 && s < 200) || (s >= 228 && s < 300));  // charge, then perfect-ish tap later
-        sprint.setDown(s >= 300 && s < 360);                         // careful Ctrl hops
-        right.setDown(s >= 420 && s < 470);                          // lean right far too long: bail
+        KeyMapping left = mc.options.keyLeft;
+        boolean compressing = PogoPhysics.isCompressing();
+        up.setDown((s >= 80 && s < 86) || (s >= 420 && s < 470) || (s >= 540 && s < 556)); // lean; over-lean bail; into wall
+        right.setDown(s >= 130 && s < 148);                          // turn right 90 degrees
+        left.setDown(s >= 600 && s < 618);                           // turn back left in third person
+        jump.setDown((s >= 170 && s < 200)                           // short charge, manual release
+                || (s >= 228 && s < 320)                             // hold past 3 s: auto release
+                || (s >= 330 && s < 346 && !compressing));           // let go the instant it squashes: PERFECT
+        sprint.setDown(s >= 360 && s < 400);                         // careful Ctrl hops
         if (s == 380) onServer(mc, (server, sp) -> {
             ServerLevel level = server.overworld();
             var pig = EntityType.PIG.spawn(level, BlockPos.containing(sp.getX(), sp.getY(), sp.getZ()).atY(-60), MobSpawnType.COMMAND);
@@ -87,15 +92,14 @@ public final class DevTest {
         });
         if (s == 520) onServer(mc, (server, sp) -> {
             ServerLevel level = server.overworld();
-            BlockPos base = BlockPos.containing(sp.getX(), -60, sp.getZ() + 4);
-            for (int x = -4; x <= 4; x++) for (int y = 0; y < 6; y++) level.setBlockAndUpdate(base.offset(x, y, 0), Blocks.STONE.defaultBlockState());
+            BlockPos base = BlockPos.containing(sp.getX(), -60, sp.getZ()); // a pen around you: any lean hits a wall
+            for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) for (int y = 0; y < 6; y++)
+                if (Math.abs(x) == 4 || Math.abs(z) == 4) level.setBlockAndUpdate(base.offset(x, y, z), Blocks.STONE.defaultBlockState());
         });
-        up.setDown(up.isDown() || (s >= 540 && s < 556));            // lean into the wall
-        if (s == 600 || s == 455) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        if (s == 462) mc.options.setCameraType(CameraType.FIRST_PERSON);
-        if (s == 640) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (s == 250 || s == 590) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (s == 300 || s == 640) mc.options.setCameraType(CameraType.FIRST_PERSON);
 
-        if (s == 30 || s == 95 || s == 205 || s == 330 || s == 395 || s == 440 || s == 450 || s == 458 || s == 466 || s == 554 || s == 560 || s == 620) shot(mc, "s" + s);
+        if (s == 30 || s == 140 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 610) shot(mc, "s" + s);
 
         var p = mc.player;
         var v = p.getDeltaMovement();

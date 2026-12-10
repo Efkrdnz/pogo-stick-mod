@@ -50,5 +50,11 @@
     "sounds": [
       "goofypogo:wheee"
     ]
+  },
+  "creak": {
+    "subtitle": "subtitles.goofypogo.creak",
+    "sounds": [
+      "goofypogo:creak"
+    ]
   }
 }
