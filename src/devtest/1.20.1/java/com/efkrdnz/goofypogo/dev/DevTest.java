@@ -47,12 +47,18 @@ public final class DevTest {
     private DevTest() {}
 
     /** Short run that only screenshots the rider pose and the item from every angle. */
-    private static void pose(Minecraft mc, int s) {
+    private static void pose(Minecraft mc, int t) {
         PogoPhysics.debugFreeze = true;
+        if (t == 46 || t == 96) {
+            pose46(mc, t);
+            return;
+        }
+        int s = t > 46 ? t - 48 : t;              // second pass (the ball) repeats the same steps
+        String sfx = t > 46 ? "_ball" : "";
         if (s == 4) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-        if (s == 10) shot(mc, "pose_front");
+        if (s == 10) shot(mc, "pose_front" + sfx);
         if (s == 12) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        if (s == 18) shot(mc, "pose_back");
+        if (s == 18) shot(mc, "pose_back" + sfx);
         // Side view: the local player is never drawn from another entity's camera, so instead the
         // head (and camera) turns 90 degrees while the body is held still.
         if (s >= 20 && s < 28) {
@@ -65,15 +71,23 @@ public final class DevTest {
             p.setYBodyRot(0f);
             p.yBodyRotO = 0f;
         }
-        if (s == 26) shot(mc, "pose_side");
+        if (s == 26) shot(mc, "pose_side" + sfx);
         if (s == 28) {
             mc.options.setCameraType(CameraType.FIRST_PERSON);
             mc.player.setYRot(0f);
         }
-        if (s == 34) shot(mc, "pose_firstperson");
+        if (s == 34) shot(mc, "pose_firstperson" + sfx);
         if (s == 36) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
-        if (s == 42) shot(mc, "pose_inventory");
+        if (s == 42) shot(mc, "pose_inventory" + sfx);
+    }
+
+    private static void pose46(Minecraft mc, int s) {
         if (s == 46) {
+            // Then the same shots riding the bouncy ball.
+            onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL))));
+            mc.setScreen(null);
+        }
+        if (s == 96) {
             log.close();
             mc.stop();
         }
@@ -106,6 +120,7 @@ public final class DevTest {
             sp.getInventory().setItem(1, new ItemStack(GoofyPogo.pogoStick(PogoTier.COPPER)));
             sp.getInventory().setItem(2, new ItemStack(GoofyPogo.pogoStick(PogoTier.GOLD)));
             sp.getInventory().setItem(3, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND)));
+            sp.getInventory().setItem(4, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)));
             server.overworld().setDayTime(6000);
             sp.setYRot(0);
             sp.setXRot(10);
@@ -131,7 +146,8 @@ public final class DevTest {
         jump.setDown((s >= 170 && s < 200)                           // short charge, manual release
                 || (s >= 228 && s < 320)                             // hold past 3 s: auto release
                 || (s >= 330 && s < 346 && !compressing)
-                || (s >= 775 && s < 850));                           // golden stick: full charge comes sooner           // let go the instant it squashes: PERFECT
+                || (s >= 775 && s < 850)                             // golden stick: full charge comes sooner
+                || (s >= 960 && s < 1040));                          // bouncy ball: a full charge adds little           // let go the instant it squashes: PERFECT
         sprint.setDown(s >= 360 && s < 400);                         // careful Ctrl hops
         if (s == 380) onServer(mc, (server, sp) -> {
             ServerLevel level = server.overworld();
@@ -154,19 +170,21 @@ public final class DevTest {
             sp.teleportTo(base.getX() + 0.5, -60, base.getZ() + 0.5);
         });
         if (s == 765) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.GOLD))));
+        if (s == 910) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL))));
+        if (s == 930) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (s == 860) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND))));
         if (s == 625) mc.player.setDeltaMovement(0.35, 0.6, 0); // shove toward the +x wall
         if (s == 250 || s == 590) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (s == 300 || s == 750) mc.options.setCameraType(CameraType.FIRST_PERSON);
 
-        if (s == 30 || s == 86 || s == 106 || s == 136 || s == 156 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 607 || s == 680 || s == 740) shot(mc, "s" + s);
+        if (s == 30 || s == 86 || s == 106 || s == 136 || s == 156 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 607 || s == 680 || s == 740 || s == 940 || s == 1000) shot(mc, "s" + s);
 
         var p = mc.player;
         var v = p.getDeltaMovement();
         String popup = PogoHud.takePopup();
         log.printf(Locale.ROOT, "%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%b,%s,%s%n", s, p.getX(), p.getY(), p.getZ(), v.x, v.y, v.z,
                 p.onGround(), PogoPhysics.debugState() + viewTilt(p.getYRot()), popup == null ? "" : popup);
-        if (s == 900) {
+        if (s == 1080) {
             log.close();
             mc.stop();
         }

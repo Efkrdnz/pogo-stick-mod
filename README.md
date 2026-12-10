@@ -70,8 +70,13 @@ spring charges much faster, the way gold tools mine faster. The tooltip shows ea
 | Iron | 100% | 3.0 s |
 | Golden | 100% | 1.7 s |
 | Diamond | 130% | 2.4 s |
+| **Bouncy Ball** | 135%, and keeps more of each landing | 3.0 s, but a full charge adds only a third as much |
 
 Jump power scales the normal bounce, the charged jump and wall jumps.
+
+The **Bouncy Ball** is the odd one out: you stand on top of a big grinning rubber ball, one arm stuck out and
+the other flailing. It bounces higher than any stick and loses less height per bounce, but charging barely
+helps, so it's for bouncing around, not for big charged jumps. Right click squeaks instead of honking.
 
 ```
 M M M      M = the material (copper ingot, iron ingot, gold ingot or diamond)
@@ -79,8 +84,14 @@ T S T      T = string, S = slime ball
   M
 ```
 
+```
+  L        L = leather, B = slime block   (the bouncy ball)
+L B L
+  L
+```
+
 The iron stick keeps the original `goofypogo:pogo_stick` id, so sticks in existing worlds become iron ones.
-The others are `copper_pogo_stick`, `golden_pogo_stick` and `diamond_pogo_stick`. Tier numbers live in
+The others are `copper_pogo_stick`, `golden_pogo_stick`, `diamond_pogo_stick` and `bouncy_ball`. Tier numbers live in
 `PogoTier.java`; `tools/gen_model.py` and `tools/gen_recipes.py` generate the models, textures and recipes.
 
 ## Config
@@ -128,7 +139,7 @@ tools/playtest.sh 1.21.1-neoforge
 
 This launches the real game client in a virtual display (needs `xvfb-run`). It creates a flat world, puts the
 stick in your hand and presses keys on a script: idle bounces, a lean in each direction (checked against the view), a short charge, a full 3-second
-auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, a long lean to the limit, a bump into a wall (no jump without bending) and a zigzag wall-jump climb up a 3-wide chimney, a charge with the golden stick (full in 1.7 s) and diamond bounces. Every tick goes to
+auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, a long lean to the limit, a bump into a wall (no jump without bending) and a zigzag wall-jump climb up a 3-wide chimney, a charge with the golden stick (full in 1.7 s), diamond bounces, and bouncy-ball bounces and a charge. Every tick goes to
 `targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
 is only compiled with `-Pdevtest` and is never in a release jar.
 
@@ -137,6 +148,6 @@ tools/posetest.sh 1.21.1-fabric
 ```
 
 A shorter run that freezes the rider and screenshots the pose from the front, back and side, in first person and
-in the inventory. Use it after changing the model in `tools/gen_model.py` (run `python3 tools/gen_model.py`) or the
+in the inventory, once on the stick and once on the ball. Use it after changing the model in `tools/gen_model.py` (run `python3 tools/gen_model.py`) or the
 arm pose in `PogoClient.poseRider`. The held-item transform in the model is solved against `armPitch`, so change
 them together.

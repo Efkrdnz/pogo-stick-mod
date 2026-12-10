@@ -75,12 +75,12 @@ public final class ServerPogo {
         }
     }
 
-    /** Right click: honk. Nearby mobs jump in surprise. */
-    public static void honk(Player player) {
+    /** Right click: honk (the ball squeaks instead). Nearby mobs jump in surprise. */
+    public static void honk(Player player, boolean ball) {
         if (!(player.level() instanceof ServerLevel level)) return;
         RandomSource random = player.getRandom();
-        level.playSound(null, player.getX(), player.getY(), player.getZ(), PogoSounds.HONK, SoundSource.PLAYERS,
-                1.0f, 0.85f + random.nextFloat() * 0.3f);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(), ball ? PogoSounds.SQUEAK : PogoSounds.HONK, SoundSource.PLAYERS,
+                1.0f, (ball ? 1.3f : 0.85f) + random.nextFloat() * 0.3f);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(5),
                 e -> e != player && e.isAlive() && e.onGround())) {
             e.setDeltaMovement(e.getDeltaMovement().add(0, 0.45 + random.nextDouble() * 0.2, 0));

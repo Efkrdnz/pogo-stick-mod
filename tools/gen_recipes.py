@@ -40,7 +40,20 @@ def main():
                "result": {"id": "goofypogo:" + item, "count": 1}})
         write(os.path.join(SRC, "mc/1.21.11/resources/assets/goofypogo/items", item + ".json"),
               {"model": {"type": "minecraft:model", "model": "goofypogo:item/" + item}})
-    print("wrote recipes for", len(TIERS), "tiers")
+    # The bouncy ball: a slime block wrapped in leather.
+    pattern = [" L ", "LBL", " L "]
+    old_keys = {"L": {"item": "minecraft:leather"}, "B": {"item": "minecraft:slime_block"}}
+    base = {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": pattern}
+    write(os.path.join(SRC, "mc/1.20.1/resources/data/goofypogo/recipes/bouncy_ball.json"),
+          {**base, "key": old_keys, "result": {"item": "goofypogo:bouncy_ball"}})
+    write(os.path.join(SRC, "mc/1.21.x/resources/data/goofypogo/recipe/bouncy_ball.json"),
+          {**base, "key": old_keys, "result": {"id": "goofypogo:bouncy_ball", "count": 1}})
+    write(os.path.join(SRC, "mc/1.21.11/resources/data/goofypogo/recipe/bouncy_ball.json"),
+          {**base, "key": {"L": "minecraft:leather", "B": "minecraft:slime_block"},
+           "result": {"id": "goofypogo:bouncy_ball", "count": 1}})
+    write(os.path.join(SRC, "mc/1.21.11/resources/assets/goofypogo/items/bouncy_ball.json"),
+          {"model": {"type": "minecraft:model", "model": "goofypogo:item/bouncy_ball"}})
+    print("wrote recipes for", len(TIERS), "sticks and the bouncy ball")
 
 
 if __name__ == "__main__":

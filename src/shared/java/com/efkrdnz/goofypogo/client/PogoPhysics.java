@@ -181,7 +181,7 @@ public final class PogoPhysics {
             play(p, PogoSounds.CREAK, 0.7f, 0.7f);
             return;
         }
-        double power = dampen ? c.dampenedBounce : Math.max(c.baseBounce * tier.power, impact * c.restitution);
+        double power = dampen ? c.dampenedBounce : Math.max(c.baseBounce * tier.power, impact * tier.restitution(c.restitution));
         launch(p, c, power, dampen ? 0.45 : c.momentumKeep, lastVel, false, true);
     }
 
@@ -195,8 +195,8 @@ public final class PogoPhysics {
 
         compressing = false;
         boolean perfect = compressTicks <= c.perfectWindow && storedImpact > 0.25 && ground;
-        double power = (c.baseBounce + (c.maxChargedBounce - c.baseBounce) * frac) * tier.power;
-        if (perfect) power = Math.max(power, Math.max(c.baseBounce * tier.power, storedImpact * c.restitution)) * c.perfectMultiplier;
+        double power = (c.baseBounce + (c.maxChargedBounce - c.baseBounce) * frac * tier.chargeBoost) * tier.power;
+        if (perfect) power = Math.max(power, Math.max(c.baseBounce * tier.power, storedImpact * tier.restitution(c.restitution))) * c.perfectMultiplier;
         boolean full = compressTicks >= tier.chargeTicks(c.chargeTicks);
         launch(p, c, power, c.momentumKeep, storedVel, perfect, true);
         if (full) PogoHud.popup(pick("MAXIMUM BOING", "SPRING GO BRRR", "LIFTOFF", "YEET"), 0xFFFF55FF);
@@ -322,7 +322,7 @@ public final class PogoPhysics {
         List<Entity> hits = p.level().getEntities(p, feet,
                 e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e.getBoundingBox().maxY <= bb.minY + 0.6);
         if (hits.isEmpty()) return;
-        launch(p, c, Math.max(c.baseBounce * tier.power * 1.35, -vel.y * c.restitution), c.momentumKeep, vel, false, false);
+        launch(p, c, Math.max(c.baseBounce * tier.power * 1.35, -vel.y * tier.restitution(c.restitution)), c.momentumKeep, vel, false, false);
         play(p, PogoSounds.SQUEAK, 1.0f, 0.8f + RANDOM.nextFloat() * 0.5f);
         PogoHud.popup(pick("STOMP!", "GOOMBA'D", "sorry!!", "SQUISH", "boing on a " + hits.get(0).getType().getDescription().getString()), 0xFFFF8800);
     }

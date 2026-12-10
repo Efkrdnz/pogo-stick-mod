@@ -60,9 +60,19 @@ public final class GoofyPogo {
     public static List<Component> tooltip(PogoTier tier) {
         int power = (int) Math.round(tier.power * 100);
         String charge = String.format(Locale.ROOT, "%.1f", tier.chargeTicks(PogoConfig.get().chargeTicks) / 20.0);
-        return List.of(
-                Component.translatable("tooltip.goofypogo.power", power).withStyle(ChatFormatting.GRAY),
-                Component.translatable("tooltip.goofypogo.charge", charge).withStyle(ChatFormatting.GRAY));
+        List<Component> lines = new java.util.ArrayList<>();
+        lines.add(Component.translatable("tooltip.goofypogo.power", power).withStyle(ChatFormatting.GRAY));
+        if (tier.bounciness != 1.0) {
+            int bounce = (int) Math.round(tier.bounciness * 100);
+            lines.add(Component.translatable("tooltip.goofypogo.bounciness", bounce).withStyle(ChatFormatting.GRAY));
+        }
+        if (tier.chargeBoost != 1.0) {
+            int boost = (int) Math.round(tier.chargeBoost * 100);
+            lines.add(Component.translatable("tooltip.goofypogo.charge_boost", boost).withStyle(ChatFormatting.GRAY));
+        } else {
+            lines.add(Component.translatable("tooltip.goofypogo.charge", charge).withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
     }
 
     /** You are "on the pogo" while one is in either hand. */

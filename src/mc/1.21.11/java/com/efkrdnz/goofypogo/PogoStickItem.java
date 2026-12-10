@@ -13,7 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
-/** Hold it to ride it. Right click to honk the little horn on the handlebars. */
+/** A pogo stick or the bouncy ball. Hold it to ride it. Right click to honk (or squeak). */
 public class PogoStickItem extends Item {
     private final PogoTier tier;
 
@@ -28,7 +28,7 @@ public class PogoStickItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!level.isClientSide()) ServerPogo.honk(player);
+        if (!level.isClientSide()) ServerPogo.honk(player, tier.ball);
         player.getCooldowns().addCooldown(player.getItemInHand(hand), 12);
         return InteractionResult.SUCCESS;
     }

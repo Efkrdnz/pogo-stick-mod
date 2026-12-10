@@ -3,6 +3,7 @@
   "item.goofypogo.pogo_stick": "Iron Pogo Stick",
   "item.goofypogo.golden_pogo_stick": "Golden Pogo Stick",
   "item.goofypogo.diamond_pogo_stick": "Diamond Pogo Stick",
+  "item.goofypogo.bouncy_ball": "Bouncy Ball",
   "subtitles.goofypogo.boing": "Pogo boings",
   "subtitles.goofypogo.boing_big": "Pogo BOINGS",
   "subtitles.goofypogo.bonk": "Bonk",
@@ -13,5 +14,7 @@
   "subtitles.goofypogo.wheee": "Wheee!",
   "subtitles.goofypogo.creak": "Pogo spring creaks",
   "tooltip.goofypogo.power": "Jump power: %s%%",
-  "tooltip.goofypogo.charge": "Full charge: %ss"
+  "tooltip.goofypogo.charge": "Full charge: %ss",
+  "tooltip.goofypogo.bounciness": "Bounciness: %s%%",
+  "tooltip.goofypogo.charge_boost": "Charge boost: only %s%%"
 }
