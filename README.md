@@ -1,7 +1,7 @@
 # Goofy Pogo
 
 A Minecraft mod that straps a cursed spring to your feet. Pick up the **Pogo Stick** and you are on it.
-You don't walk any more. You lean, you boing, you bail. Then you do it again.
+You don't walk any more. You lean, you boing, you ricochet off walls. Then you do it again.
 
 The movement is *inspired by* the Steam game **Unnamed Pogo Game**, a physics rage game where angle,
 momentum and timing decide where you go, and where Ctrl is the famous "slow jump". No assets, names or levels
@@ -37,10 +37,9 @@ While you're charging, the stick still wobbles: keep it balanced, or you'll tip 
 
 ### The goofy parts
 
-- **Bailing.** Land tilted past ~57° and you faceplant. You get yeeted, the camera does a full barrel roll,
-  cartoon birdies tweet, and you see stars (`@_@`) for a moment.
+- **No falling over.** Lean as far as you like: the stick stops at about 57° and you just launch that way.
 - **Camera tilt.** In first person the view rolls with the stick, so you *feel* yourself tipping over.
-- **Wall ricochet.** Hit a wall in mid-air and you bounce off it like a pinball, with a *pyoww*.
+- **Wall ricochet.** Bump into a wall, in the air or as you land, and you bounce off it like a pinball, with a *pyoww* and a bonk.
 - **Stomping.** Land on a mob or player and they get launched into the sky with a squeak and a "wheee".
   You bounce off them.
 - **Surfaces.** Slime blocks give extra boing. Beds give a lot (MOM SAID NO JUMPING ON THE BED). Honey is sticky.
@@ -53,8 +52,8 @@ While you're charging, the stick still wobbles: keep it balanced, or you'll tip 
 
 ### HUD
 
-- **Lean bubble** (right of the hotbar). The dot is the top of your stick. Green is fine, yellow is risky,
-  and a flashing red dot means you're about to eat dirt.
+- **Lean bubble** (right of the hotbar). The dot is the top of your stick. It goes green, yellow, then flashing red
+  as you lean closer to the limit.
 - **Charge bar** (left of the hotbar) flashes when it is full.
 - **Combo** and **peak height** for the current hop.
 
@@ -69,7 +68,7 @@ I I I      I = iron ingot
 ## Config
 
 `config/goofypogo.json` is created on first launch. Every number in the physics is in there: bounce
-power, restitution, lean speed, topple, crash angle, dizziness, camera tilt, stomp launch and more.
+power, restitution, lean speed, topple, max tilt, wall bounce, camera tilt, stomp launch and more.
 Turn `cameraTilt` off if you get seasick. Delete the file to restore the defaults.
 
 ## Building
@@ -111,7 +110,7 @@ tools/playtest.sh 1.21.1-neoforge
 
 This launches the real game client in a virtual display (needs `xvfb-run`). It creates a flat world, puts the
 stick in your hand and presses keys on a script: idle bounces, a lean in each direction (checked against the view), a short charge, a full 3-second
-auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, an over-lean bail and wall ricochets in a stone pen. Every tick goes to
+auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, a long lean to the limit and wall ricochets in a stone pen. Every tick goes to
 `targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
 is only compiled with `-Pdevtest` and is never in a release jar.
 

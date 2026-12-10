@@ -17,6 +17,6 @@ public abstract class PlayerModelMixin {
         float[] pose = ((PogoPoseHolder) state).goofypogo$getPose();
         if (pose == null) return;
         PlayerModel model = (PlayerModel) (Object) this;
-        PogoClient.poseRider(model.rightArm, model.leftArm, model.rightLeg, model.leftLeg, pose[4]);
+        PogoClient.poseRider(model.rightArm, model.leftArm, model.rightLeg, model.leftLeg, pose[3]);
     }
 }

@@ -117,7 +117,7 @@ public final class DevTest {
         // Script (ticks after setup)
         KeyMapping left = mc.options.keyLeft;
         boolean compressing = PogoPhysics.isCompressing();
-        up.setDown((s >= 80 && s < 84) || (s >= 420 && s < 470) || (s >= 540 && s < 546)); // W; over-lean bail; into wall
+        up.setDown((s >= 80 && s < 84) || (s >= 420 && s < 470) || (s >= 540 && s < 546)); // W; long lean (tops out, no fall); into wall
         mc.options.keyDown.setDown(s >= 100 && s < 104);             // S
         right.setDown(s >= 130 && s < 134);                          // D
         left.setDown((s >= 150 && s < 154) || (s >= 600 && s < 604)); // A (second one in third person)

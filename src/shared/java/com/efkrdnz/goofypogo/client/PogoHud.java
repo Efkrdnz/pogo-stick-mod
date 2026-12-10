@@ -66,14 +66,13 @@ public final class PogoHud {
         g.fill(cx - safe, cy - 1, cx + safe, cy, 0x44FFFFFF);
 
         double[] t = PogoPhysics.viewTilt(partial, mc.player.getViewYRot(partial));
-        double crash = PogoConfig.get().crashAngle;
+        double crash = PogoConfig.get().maxTilt;
         double danger = Math.hypot(t[0], t[1]) / crash;
         int dx = (int) Math.round(Mth.clamp(t[0] / crash, -1.25, 1.25) * safe);
         int dy = (int) Math.round(Mth.clamp(-t[1] / crash, -1.25, 1.25) * safe);
         int dot = danger < 0.6 ? 0xFF55FF55 : danger < 0.9 ? 0xFFFFDD33 : 0xFFFF3333;
         if (danger >= 0.9 && (age / 2) % 2 == 0) dot = 0xFFFFFFFF;
         g.fill(cx + dx - 2, cy + dy - 2, cx + dx + 2, cy + dy + 2, dot);
-        if (PogoPhysics.dizzy()) g.drawCenteredString(font, "@_@", cx, cy - r - 10, 0xFFFF88FF);
 
         // Charge bar, left of the hotbar.
         int bx = w / 2 - 91 - 12;
@@ -90,7 +89,7 @@ public final class PogoHud {
         if (combo > 1) {
             int hue = (age * 12) % 360;
             String txt = "x" + combo + (combo >= 50 ? " BOINGS!!!" : combo >= 10 ? " BOINGS!" : " boings");
-            g.drawString(font, txt, cx - r - 1, cy - r - 12 - (PogoPhysics.dizzy() ? 10 : 0), 0xFF000000 | hsv(hue), true);
+            g.drawString(font, txt, cx - r - 1, cy - r - 12, 0xFF000000 | hsv(hue), true);
         }
         String height = String.format("%.1fm", PogoPhysics.peakHeight());
         g.drawString(font, height, bx - font.width(height) - 3, h - 11, 0xFFDDDDDD, true);

@@ -30,7 +30,7 @@ import java.util.Random;
  * own its player's movement. The server never has to agree with any of this.
  *
  * <p>Model: the stick is an inverted pendulum. Your lean keys push it, gravity tries to tip it over,
- * and every landing fires you along the stick's axis. Land tilted too far and you bail.
+ * and every landing fires you along the stick's axis. You can't fall over: the lean just stops at maxTilt.
  */
 public final class PogoPhysics {
     private static final Random RANDOM = new Random();
@@ -43,6 +43,7 @@ public final class PogoPhysics {
     // Holding Space on the ground squashes the spring. You stay planted until you let go, or until it is
     // fully charged and lets go by itself.
     static boolean compressing;
+    static int wallCooldown;
     static int compressTicks;
     static double storedImpact;
     static Vec3 storedVel = Vec3.ZERO;
@@ -53,10 +54,6 @@ public final class PogoPhysics {
 
     static int combo, bestCombo;
     static double launchY, peakHeight, bestHeight;
-    static int dizzy;
-    static int crashLock;
-    static int spinTicks, spinTotal;
-    static float spinDir = 1f;
     static int squashTicks;
     static Level lastLevel;
 
@@ -68,7 +65,6 @@ public final class PogoPhysics {
     public static void tick(LocalPlayer p) {
         prevTiltX = tiltX;
         prevTiltZ = tiltZ;
-        if (spinTicks > 0) spinTicks--;
         if (squashTicks > 0) squashTicks--;
         PogoHud.tick();
 
@@ -93,7 +89,7 @@ public final class PogoPhysics {
         PogoConfig c = PogoConfig.get();
         Minecraft mc = Minecraft.getInstance();
         Options o = mc.options;
-        boolean canControl = mc.screen == null && crashLock == 0;
+        boolean canControl = mc.screen == null;
         boolean ground = p.onGround();
 
         // ---- input: W forward, S back, A left, D right (relative to where you look) ----
@@ -104,7 +100,6 @@ public final class PogoPhysics {
             if (o.keyLeft.isDown()) side++;
             if (o.keyRight.isDown()) side--;
         }
-        if (dizzy > 0) dizzy--;
         boolean jumpDown = canControl && o.keyJump.isDown();
         boolean dampen = canControl && o.keySprint.isDown();
 
@@ -140,36 +135,31 @@ public final class PogoPhysics {
             tiltVZ *= 0.5;
         }
 
-        if (crashLock > 0) crashLock--;
+        if (wallCooldown > 0) wallCooldown--;
+
+        // Walls bounce you off, in the air and on the landing tick alike.
+        if (!compressing) ricochet(p, c, ground);
 
         Vec3 vel = p.getDeltaMovement();
         if (compressing) {
             compressTick(p, c, jumpDown, ground);
         } else if (ground) {
-            if (crashLock == 0) land(p, c, Math.max(0, -lastVel.y), jumpDown, dampen);
+            land(p, c, Math.max(0, -lastVel.y), jumpDown, dampen);
             airTicks = 0;
         } else {
             airTicks++;
             peakHeight = Math.max(peakHeight, p.getY() - launchY);
-            if (crashLock == 0) {
-                // Undo vanilla's air drag (x0.91 per tick) so momentum carries from bounce to bounce.
-                double undrag = c.airMomentum / 0.91;
-                vel = new Vec3(vel.x * undrag + ix * c.airControl, vel.y, vel.z * undrag + iz * c.airControl);
-                vel = ricochet(p, c, vel);
-                p.setDeltaMovement(vel);
-                if (vel.y < -0.15) stompCheck(p, c, vel);
-            }
+            // Undo vanilla's air drag (x0.91 per tick) so momentum carries from bounce to bounce.
+            double undrag = c.airMomentum / 0.91;
+            vel = new Vec3(vel.x * undrag + ix * c.airControl, vel.y, vel.z * undrag + iz * c.airControl);
+            p.setDeltaMovement(vel);
+            if (vel.y < -0.15) stompCheck(p, c, vel);
         }
         lastVel = p.getDeltaMovement();
     }
 
-    /** Touchdown: crash if leaning too far, squash the spring if Space is held, otherwise bounce. */
+    /** Touchdown: squash the spring if Space is held, otherwise bounce. */
     private static void land(LocalPlayer p, PogoConfig c, double impact, boolean jumpDown, boolean dampen) {
-        double tilt = Math.hypot(tiltX, tiltZ);
-        if (tilt > c.crashAngle) {
-            bail(p, c, tilt);
-            return;
-        }
         if (jumpDown && !dampen) {
             compressing = true;
             compressTicks = 0;
@@ -188,12 +178,6 @@ public final class PogoPhysics {
     private static void compressTick(LocalPlayer p, PogoConfig c, boolean jumpDown, boolean ground) {
         compressTicks++;
         p.setDeltaMovement(0, Math.min(-0.08, p.getDeltaMovement().y), 0);
-        double tilt = Math.hypot(tiltX, tiltZ);
-        if (tilt > c.crashAngle) {
-            compressing = false;
-            bail(p, c, tilt);
-            return;
-        }
         float frac = chargeFraction();
         if (compressTicks % 10 == 0 && frac < 1f) play(p, PogoSounds.CREAK, 0.5f + frac * 0.4f, 0.7f + frac * 0.9f);
         if (jumpDown && compressTicks < c.chargeTicks && ground) return;
@@ -271,61 +255,33 @@ public final class PogoPhysics {
         }
     }
 
-    private static void bail(LocalPlayer p, PogoConfig c, double tilt) {
-        double dx = tiltX / tilt, dz = tiltZ / tilt;
-        double side = (RANDOM.nextDouble() - 0.5) * 0.6;
-        p.setDeltaMovement(
-                dx * c.bailLaunch + dz * side,
-                0.55 + RANDOM.nextDouble() * 0.25,
-                dz * c.bailLaunch - dx * side);
-
-        if (combo > 2) {
-            p.displayClientMessage(Component.literal("§cBAILED§r after §e" + combo + "§r boings. Best: §a" + bestCombo), true);
-        }
-        PogoHud.popup(pick("BONK!", "OOF", "YEOWCH", "SKILL ISSUE", "FACEPLANT", "THE GROUND WON", "ow my everything",
-                "that was on purpose", "gravity: 1, you: 0"), 0xFFFF4444);
-        play(p, PogoSounds.BONK, 1.0f, 0.9f + RANDOM.nextFloat() * 0.3f);
-        play(p, PogoSounds.WHEEE, 0.8f, 0.7f + RANDOM.nextFloat() * 0.2f);
-        Level level = p.level();
-        for (int i = 0; i < 12; i++) {
-            double a = i / 12.0 * Math.PI * 2;
-            level.addParticle(ParticleTypes.CRIT, p.getX() + Math.cos(a) * 0.6, p.getEyeY() + 0.3, p.getZ() + Math.sin(a) * 0.6, 0, 0.05, 0);
-        }
-        puff(p, ParticleTypes.POOF, 20, 0.3);
-
-        combo = 0;
-        compressing = false;
-        compressTicks = 0;
-        tiltX = tiltZ = tiltVX = tiltVZ = 0;
-        dizzy = c.dizzyTicks;
-        crashLock = 16;
-        spinTicks = spinTotal = 22;
-        spinDir = RANDOM.nextBoolean() ? 1f : -1f;
-        peakHeight = 0;
-    }
-
     /** Bonk into a wall while airborne and you bounce off it like a rubber ball. */
-    private static Vec3 ricochet(LocalPlayer p, PogoConfig c, Vec3 vel) {
-        if (!p.horizontalCollision) return vel;
+    private static void ricochet(LocalPlayer p, PogoConfig c, boolean ground) {
+        if (!p.horizontalCollision || wallCooldown > 0) return;
+        Vec3 vel = p.getDeltaMovement();
         double vx = vel.x, vz = vel.z;
         boolean hit = false;
-        if (Math.abs(lastVel.x) > 0.12 && Math.abs(vel.x) < 1e-3) {
-            vx = -lastVel.x * c.wallBounce;
+        if (Math.abs(lastVel.x) > 0.03 && Math.abs(vel.x) < 1e-3) {
+            vx = -Math.signum(lastVel.x) * Math.max(Math.abs(lastVel.x) * c.wallBounce, c.wallKick);
             tiltX = -tiltX * 0.6;
             tiltVX = -tiltVX * 0.5;
             hit = true;
         }
-        if (Math.abs(lastVel.z) > 0.12 && Math.abs(vel.z) < 1e-3) {
-            vz = -lastVel.z * c.wallBounce;
+        if (Math.abs(lastVel.z) > 0.03 && Math.abs(vel.z) < 1e-3) {
+            vz = -Math.signum(lastVel.z) * Math.max(Math.abs(lastVel.z) * c.wallBounce, c.wallKick);
             tiltZ = -tiltZ * 0.6;
             tiltVZ = -tiltVZ * 0.5;
             hit = true;
         }
-        if (!hit) return vel;
+        if (!hit) return;
+        wallCooldown = 4;
+        // A landing this tick takes its momentum from lastVel, so point that away from the wall too.
+        lastVel = new Vec3(vx, lastVel.y, vz);
+        p.setDeltaMovement(vx, ground ? vel.y : Math.max(vel.y, 0.0) + 0.18, vz);
         play(p, PogoSounds.RICOCHET, 0.9f, 0.9f + RANDOM.nextFloat() * 0.4f);
+        play(p, PogoSounds.BONK, 0.5f, 1.2f + RANDOM.nextFloat() * 0.3f);
         puff(p, ParticleTypes.CRIT, 8, 0.3);
         if (RANDOM.nextInt(2) == 0) PogoHud.popup(pick("RICOCHET!", "WALL BOING", "PINBALL MODE", "bonk (wall)"), 0xFFFFAA00);
-        return new Vec3(vx, Math.max(vel.y, 0.0) + 0.18, vz);
     }
 
     /** Landing on a mob counts as a bounce. The server launches the poor mob. */
@@ -365,8 +321,6 @@ public final class PogoPhysics {
         compressTicks = 0;
         combo = 0;
         airTicks = 0;
-        dizzy = 0;
-        crashLock = 0;
         peakHeight = 0;
         lastVel = Vec3.ZERO;
     }
@@ -392,13 +346,6 @@ public final class PogoPhysics {
         return new double[] {Mth.lerp(partial, prevTiltX, tiltX), Mth.lerp(partial, prevTiltZ, tiltZ)};
     }
 
-    public static float spinDegrees(float partial) {
-        if (spinTicks <= 0 || spinTotal == 0) return 0f;
-        float t = 1f - (spinTicks - partial) / spinTotal;
-        float eased = 1f - (1f - t) * (1f - t);
-        return spinDir * 360f * eased;
-    }
-
     /** How squashed the spring is, 0 to 1. */
     public static float chargeFraction() {
         return compressing ? Math.min(1f, compressTicks / (float) Math.max(1, PogoConfig.get().chargeTicks)) : 0f;
@@ -412,12 +359,11 @@ public final class PogoPhysics {
     public static int bestCombo() { return bestCombo; }
     public static double peakHeight() { return peakHeight; }
     public static double bestHeight() { return bestHeight; }
-    public static boolean dizzy() { return dizzy > 0; }
     public static int squashTicks() { return squashTicks; }
 
     /** One line of state for logging and debugging. */
     public static String debugState() {
-        return String.format(java.util.Locale.ROOT, "tilt=%.3f;%.3f charge=%d combo=%d air=%d dizzy=%d lock=%d",
-                tiltX, tiltZ, compressing ? compressTicks : -1, combo, airTicks, dizzy, crashLock);
+        return String.format(java.util.Locale.ROOT, "tilt=%.3f;%.3f charge=%d combo=%d air=%d",
+                tiltX, tiltZ, compressing ? compressTicks : -1, combo, airTicks);
     }
 }

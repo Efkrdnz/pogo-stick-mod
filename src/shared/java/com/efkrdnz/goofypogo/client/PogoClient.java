@@ -30,8 +30,6 @@ public final class PogoClient {
     public static void tiltCamera(PoseStack pose, float partial) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !PogoPhysics.isActive() || !mc.options.getCameraType().isFirstPerson()) return;
-        float spin = PogoPhysics.spinDegrees(partial);
-        if (spin != 0f) pose.mulPose(Axis.ZP.rotationDegrees(spin));
         float charge = PogoPhysics.chargeFraction();
         if (charge > 0.6f) {
             // The spring is about to blow: the view trembles.
@@ -60,7 +58,6 @@ public final class PogoClient {
             tx = Mth.clamp((player.getX() - player.xo) * 1.2, -0.7, 0.7);
             tz = Mth.clamp((player.getZ() - player.zo) * 1.2, -0.7, 0.7);
         }
-        float spin = local ? PogoPhysics.spinDegrees(partial) : 0f;
         float squash = 0f;
         if (local && PogoPhysics.isCompressing()) {
             squash = 0.25f + 0.75f * PogoPhysics.chargeFraction();
@@ -68,10 +65,10 @@ public final class PogoClient {
             float k = Math.max(0f, (PogoPhysics.squashTicks() - partial) / 4f);
             squash = (float) Math.sin(k * Math.PI);
         }
-        return new float[] {(float) tx, (float) tz, spin, squash, riderCharge(player)};
+        return new float[] {(float) tx, (float) tz, squash, riderCharge(player)};
     }
 
-    /** Third-person model: lean with the stick, squash on landing, flip on a bail. */
+    /** Third-person model: lean with the stick, squash on landing. */
     public static final float RIDE_HEIGHT = 0.19f;
 
     public static void applyModelPose(PoseStack pose, float[] p) {
@@ -83,12 +80,7 @@ public final class PogoClient {
             // Rotating "up" about (tz, 0, -tx) tips the head toward (tx, tz).
             pose.mulPose(new Quaternionf().rotateAxis((float) angle, (float) (p[1] / angle), 0f, (float) (-p[0] / angle)));
         }
-        if (p[2] != 0f) {
-            pose.translate(0, 0.9, 0);
-            pose.mulPose(Axis.XP.rotationDegrees(p[2]));
-            pose.translate(0, -0.9, 0);
-        }
-        if (p[3] > 0f) pose.scale(1f + 0.18f * p[3], 1f - 0.28f * p[3], 1f + 0.18f * p[3]);
+        if (p[2] > 0f) pose.scale(1f + 0.18f * p[2], 1f - 0.28f * p[2], 1f + 0.18f * p[2]);
     }
 
     public static void tiltModel(Player player, PoseStack pose, float partial) {

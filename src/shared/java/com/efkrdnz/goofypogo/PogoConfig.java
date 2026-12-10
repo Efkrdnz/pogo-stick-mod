@@ -17,7 +17,7 @@ public final class PogoConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static PogoConfig instance = new PogoConfig();
     /** Bump when defaults change in a way old config files should not override. */
-    private static final int CURRENT_VERSION = 3;
+    private static final int CURRENT_VERSION = 5;
 
     /** Config format version. Files from an older version are backed up and replaced with the new defaults. */
     public int configVersion = CURRENT_VERSION;
@@ -42,19 +42,17 @@ public final class PogoConfig {
 
     // --- Leaning ---
     /** How fast W/A/S/D tip the stick forward, left, back and right. */
-    public double leanAcceleration = 0.02;
+    public double leanAcceleration = 0.045;
     /** Inverted-pendulum wobble: how strongly a tilted stick wants to keep tipping over. */
     public double topple = 0.012;
     /** Angular damping per tick (1.0 = none). */
-    public double leanDamping = 0.80;
+    public double leanDamping = 0.75;
     /** Self-righting when you let go of every lean key. */
-    public double autoBalance = 0.04;
+    public double autoBalance = 0.08;
     /** Random "the stick has a mind of its own" kick applied on every bounce. */
     public double veer = 0.018;
-    /** Landing tilted further than this (radians, about 57 degrees) and you bail. */
-    public double crashAngle = 1.0;
     /** The stick cannot tilt further than this. */
-    public double maxTilt = 1.35;
+    public double maxTilt = 1.0;
 
     // --- Momentum ---
     /** Share of your horizontal speed kept through a bounce. */
@@ -66,13 +64,11 @@ public final class PogoConfig {
     /** Horizontal speed cap. */
     public double maxHorizontal = 1.6;
     /** Speed kept when you ricochet off a wall. */
-    public double wallBounce = 0.75;
+    public double wallBounce = 0.9;
+    /** Minimum push away from a wall you bump into, so even slow bumps bounce you off. */
+    public double wallKick = 0.3;
 
     // --- Goofiness ---
-    /** Ticks you stay dizzy (seeing stars) after a bail. Controls are never mirrored. */
-    public int dizzyTicks = 50;
-    /** How hard you get yeeted when you bail. */
-    public double bailLaunch = 0.9;
     /** Camera roll follows the stick. Turn off if you get seasick. */
     public boolean cameraTilt = true;
     /** How much of the stick tilt is applied to the camera. */
