@@ -1,0 +1,14 @@
+plugins {
+    id "dev.architectury.loom" version "1.17.495" apply false
+}
+
+subprojects {
+    apply from: rootProject.file("gradle/target.gradle")
+}
+
+// Copies every built jar into build/dist so they are easy to find.
+tasks.register("collectJars", Copy) {
+    group = "build"
+    subprojects.each { p -> dependsOn(p.tasks.named("remapJar")); from(p.tasks.named("remapJar")) }
+    into(layout.buildDirectory.dir("dist"))
+}

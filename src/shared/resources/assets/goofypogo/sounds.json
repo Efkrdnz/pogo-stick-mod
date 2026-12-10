@@ -1,0 +1,54 @@
+{
+  "boing": {
+    "subtitle": "subtitles.goofypogo.boing",
+    "sounds": [
+      "goofypogo:boing1",
+      "goofypogo:boing2",
+      "goofypogo:boing3"
+    ]
+  },
+  "boing_big": {
+    "subtitle": "subtitles.goofypogo.boing_big",
+    "sounds": [
+      "goofypogo:boing_big"
+    ]
+  },
+  "bonk": {
+    "subtitle": "subtitles.goofypogo.bonk",
+    "sounds": [
+      "goofypogo:bonk1",
+      "goofypogo:bonk2"
+    ]
+  },
+  "perfect": {
+    "subtitle": "subtitles.goofypogo.perfect",
+    "sounds": [
+      "goofypogo:perfect"
+    ]
+  },
+  "ricochet": {
+    "subtitle": "subtitles.goofypogo.ricochet",
+    "sounds": [
+      "goofypogo:ricochet"
+    ]
+  },
+  "squeak": {
+    "subtitle": "subtitles.goofypogo.squeak",
+    "sounds": [
+      "goofypogo:squeak1",
+      "goofypogo:squeak2"
+    ]
+  },
+  "honk": {
+    "subtitle": "subtitles.goofypogo.honk",
+    "sounds": [
+      "goofypogo:honk"
+    ]
+  },
+  "wheee": {
+    "subtitle": "subtitles.goofypogo.wheee",
+    "sounds": [
+      "goofypogo:wheee"
+    ]
+  }
+}

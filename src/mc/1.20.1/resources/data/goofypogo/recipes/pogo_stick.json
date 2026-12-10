@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": ["III", " S ", " I "],
+  "key": { "I": { "item": "minecraft:iron_ingot" }, "S": { "item": "minecraft:slime_ball" } },
+  "result": { "item": "goofypogo:pogo_stick" }
+}

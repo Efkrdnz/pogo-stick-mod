@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.efkrdnz.goofypogo.mixin",
+  "compatibilityLevel": "${java_compat}",
+  "mixins": ["LivingEntityMixin", "PlayerMixin"],
+  "client": ["client.LocalPlayerMixin", "client.GameRendererMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

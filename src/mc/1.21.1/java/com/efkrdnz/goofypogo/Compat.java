@@ -1,0 +1,34 @@
+package com.efkrdnz.goofypogo;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+
+/** Everything that differs between Minecraft versions lives behind this class (1.21.1). */
+public final class Compat {
+    private Compat() {}
+
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(GoofyPogo.MOD_ID, path);
+    }
+
+    public static ResourceKey<Item> pogoKey() {
+        return ResourceKey.create(Registries.ITEM, id(GoofyPogo.ITEM_NAME));
+    }
+
+    public static Item createPogoStick() {
+        return new PogoStickItem(new Item.Properties().stacksTo(1));
+    }
+
+    public static SoundEvent sound(String name) {
+        return SoundEvent.createVariableRangeEvent(id(name));
+    }
+
+    public static void stompDamage(LivingEntity victim, Player attacker, float amount) {
+        victim.hurt(attacker.damageSources().playerAttack(attacker), amount);
+    }
+}

@@ -1,0 +1,21 @@
+pluginManagement {
+    repositories {
+        maven { url = "https://maven.fabricmc.net/" }
+        maven { url = "https://maven.architectury.dev/" }
+        maven { url = "https://maven.minecraftforge.net/" }
+        maven { url = "https://maven.neoforged.net/releases/" }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = "goofy-pogo"
+
+// Every folder in targets/ is one Minecraft-version + mod-loader combo.
+// Build a subset with: ./gradlew build -Ptargets=1.21.1-fabric,1.20.1-forge
+def only = startParameter.projectProperties.get("targets")?.split(",")?.collect { it.trim() }
+file("targets").eachDir { dir ->
+    if (only == null || only.contains(dir.name)) {
+        include(":${dir.name}")
+        project(":${dir.name}").projectDir = dir
+    }
+}

@@ -1,0 +1,369 @@
+package com.efkrdnz.goofypogo.client;
+
+import com.efkrdnz.goofypogo.GoofyPogo;
+import com.efkrdnz.goofypogo.PogoConfig;
+import com.efkrdnz.goofypogo.PogoSounds;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+import java.util.Random;
+
+/**
+ * The pogo itself. Runs on the client for the local player only, because Minecraft lets the client
+ * own its player's movement. The server never has to agree with any of this.
+ *
+ * <p>Model: the stick is an inverted pendulum. Your lean keys push it, gravity tries to tip it over,
+ * and every landing fires you along the stick's axis. Land tilted too far and you bail.
+ */
+public final class PogoPhysics {
+    private static final Random RANDOM = new Random();
+
+    // Stick tilt in world space (radians). The vector points the way the top of the stick leans,
+    // which is also the way the next bounce throws you.
+    static double tiltX, tiltZ, tiltVX, tiltVZ;
+    static double prevTiltX, prevTiltZ;
+
+    static int charge;
+    static boolean jumpWasDown;
+    static int ticksSinceJumpPress = 999;
+    static boolean active;
+    static int airTicks;
+    static Vec3 lastVel = Vec3.ZERO;
+
+    static int combo, bestCombo;
+    static double launchY, peakHeight, bestHeight;
+    static int dizzy;
+    static int crashLock;
+    static int spinTicks, spinTotal;
+    static float spinDir = 1f;
+    static int squashTicks;
+    static Level lastLevel;
+
+    private PogoPhysics() {}
+
+    public static void tick(LocalPlayer p) {
+        prevTiltX = tiltX;
+        prevTiltZ = tiltZ;
+        if (spinTicks > 0) spinTicks--;
+        if (squashTicks > 0) squashTicks--;
+        PogoHud.tick();
+
+        if (p.level() != lastLevel) {
+            lastLevel = p.level();
+            reset();
+        }
+        if (!GoofyPogo.isOnPogo(p)) {
+            if (active) reset();
+            return;
+        }
+        if (!active) {
+            active = true;
+            lastVel = p.getDeltaMovement();
+            launchY = p.getY();
+        }
+
+        PogoConfig c = PogoConfig.get();
+        Minecraft mc = Minecraft.getInstance();
+        Options o = mc.options;
+        boolean canControl = mc.screen == null && crashLock == 0;
+
+        // ---- input ----
+        double fwd = 0, side = 0;
+        if (canControl) {
+            if (o.keyUp.isDown()) fwd++;
+            if (o.keyDown.isDown()) fwd--;
+            if (o.keyLeft.isDown()) side++;
+            if (o.keyRight.isDown()) side--;
+        }
+        if (dizzy > 0) {
+            dizzy--;
+            fwd = -fwd;
+            side = -side;
+        }
+        double yaw = Math.toRadians(p.getYRot());
+        double ix = fwd * -Math.sin(yaw) + side * Math.cos(yaw);
+        double iz = fwd * Math.cos(yaw) + side * Math.sin(yaw);
+        double inputLen = Math.hypot(ix, iz);
+        if (inputLen > 1) {
+            ix /= inputLen;
+            iz /= inputLen;
+        }
+        boolean jumpDown = canControl && o.keyJump.isDown();
+        boolean dampen = canControl && o.keySprint.isDown();
+        ticksSinceJumpPress = jumpDown && !jumpWasDown ? 0 : ticksSinceJumpPress + 1;
+        jumpWasDown = jumpDown;
+
+        // ---- the wobbly stick ----
+        tiltVX += ix * c.leanAcceleration + tiltX * c.topple;
+        tiltVZ += iz * c.leanAcceleration + tiltZ * c.topple;
+        if (inputLen < 0.01) {
+            tiltVX -= tiltX * c.autoBalance;
+            tiltVZ -= tiltZ * c.autoBalance;
+        }
+        tiltVX *= c.leanDamping;
+        tiltVZ *= c.leanDamping;
+        tiltX += tiltVX;
+        tiltZ += tiltVZ;
+        double tilt = Math.hypot(tiltX, tiltZ);
+        if (tilt > c.maxTilt) {
+            tiltX *= c.maxTilt / tilt;
+            tiltZ *= c.maxTilt / tilt;
+            tiltVX *= 0.5;
+            tiltVZ *= 0.5;
+        }
+
+        if (jumpDown && !dampen) charge = Math.min(charge + 1, c.chargeTicks);
+        else if (!jumpDown) charge = Math.max(0, charge - 3);
+
+        if (crashLock > 0) crashLock--;
+
+        Vec3 vel = p.getDeltaMovement();
+        if (p.onGround()) {
+            if (crashLock == 0) bounce(p, c, Math.max(0, -lastVel.y), jumpDown, dampen, false);
+            airTicks = 0;
+        } else {
+            airTicks++;
+            peakHeight = Math.max(peakHeight, p.getY() - launchY);
+            if (crashLock == 0) {
+                vel = vel.add(ix * c.airControl, 0, iz * c.airControl);
+                vel = ricochet(p, c, vel);
+                p.setDeltaMovement(vel);
+                if (vel.y < -0.15) stompCheck(p, c, vel, jumpDown, dampen);
+            }
+        }
+        lastVel = p.getDeltaMovement();
+    }
+
+    private static void bounce(LocalPlayer p, PogoConfig c, double impact, boolean jumpDown, boolean dampen, boolean stomp) {
+        double tilt = Math.hypot(tiltX, tiltZ);
+        if (tilt > c.crashAngle && !stomp) {
+            bail(p, c, tilt);
+            return;
+        }
+
+        BlockState below = p.level().getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.25, p.getZ()));
+        double surface = 1.0;
+        String surfaceQuip = null;
+        if (!stomp) {
+            if (below.is(Blocks.SLIME_BLOCK)) { surface = 1.4; surfaceQuip = "SLIME TIME"; }
+            else if (below.is(BlockTags.BEDS)) { surface = 1.55; surfaceQuip = "MOM SAID NO JUMPING ON THE BED"; }
+            else if (below.is(Blocks.HONEY_BLOCK)) { surface = 0.45; surfaceQuip = "sticky..."; }
+            else if (below.is(Blocks.HAY_BLOCK) || below.is(BlockTags.WOOL)) surface = 0.85;
+        }
+
+        boolean perfect = !dampen && ticksSinceJumpPress <= c.perfectWindow && airTicks > ticksSinceJumpPress;
+        double power;
+        if (dampen) {
+            power = c.dampenedBounce;
+        } else {
+            power = Math.max(c.baseBounce, impact * c.restitution);
+            if (jumpDown) power += c.chargeBoost * charge / (double) Math.max(1, c.chargeTicks);
+            if (perfect) power *= c.perfectMultiplier;
+        }
+        if (stomp) power = Math.max(power, c.baseBounce * 1.35);
+        power = Math.min(power * surface, c.maxBounce);
+
+        double ax = 0, ay = 1, az = 0;
+        if (tilt > 1e-4) {
+            double s = Math.sin(tilt);
+            ax = tiltX / tilt * s;
+            az = tiltZ / tilt * s;
+            ay = Math.cos(tilt);
+        }
+        double keep = dampen ? 0.45 : c.momentumKeep;
+        double vx = ax * power + lastVel.x * keep;
+        double vz = az * power + lastVel.z * keep;
+        double h = Math.hypot(vx, vz);
+        if (h > c.maxHorizontal) {
+            vx *= c.maxHorizontal / h;
+            vz *= c.maxHorizontal / h;
+        }
+        p.setDeltaMovement(vx, ay * power, vz);
+
+        // The stick has opinions.
+        tiltVX += (RANDOM.nextDouble() - 0.5) * 2 * c.veer;
+        tiltVZ += (RANDOM.nextDouble() - 0.5) * 2 * c.veer;
+
+        // Record the hop that just ended, then start a new one.
+        bestHeight = Math.max(bestHeight, peakHeight);
+        peakHeight = 0;
+        launchY = p.getY();
+        combo++;
+        bestCombo = Math.max(bestCombo, combo);
+        charge = 0;
+        squashTicks = 4;
+
+        boolean big = power > 1.1;
+        float pitch = (float) Mth.clamp(1.45 - power * 0.45 + RANDOM.nextDouble() * 0.15, 0.5, 2.0);
+        play(p, big ? PogoSounds.BOING_BIG : PogoSounds.BOING, 0.9f, pitch);
+        puff(p, ParticleTypes.POOF, big ? 14 : 5, 0.15);
+        if (perfect) {
+            play(p, PogoSounds.PERFECT, 0.8f, 1.0f + Math.min(combo, 20) * 0.03f);
+            puff(p, ParticleTypes.TOTEM_OF_UNDYING, 18, 0.35);
+            PogoHud.popup(RANDOM.nextInt(6) == 0 ? "PERFECTION ACHIEVED (briefly)" : "PERFECT!", 0xFFFFD700);
+        } else if (surfaceQuip != null) {
+            PogoHud.popup(surfaceQuip, 0xFF7CFC00);
+        } else if (big && RANDOM.nextInt(3) == 0) {
+            PogoHud.popup(pick("BOING!", "SPROING!", "YAHOO!", "TO THE MOON", "AIRTIME!", "WHEEEE"), 0xFF66CCFF);
+        }
+        if (combo > 0 && combo % 25 == 0) {
+            PogoHud.popup(combo + " BOINGS! UNSTOPPABLE!", 0xFFFF55FF);
+            play(p, PogoSounds.WHEEE, 0.9f, 1.2f);
+        }
+    }
+
+    private static void bail(LocalPlayer p, PogoConfig c, double tilt) {
+        double dx = tiltX / tilt, dz = tiltZ / tilt;
+        double side = (RANDOM.nextDouble() - 0.5) * 0.6;
+        p.setDeltaMovement(
+                dx * c.bailLaunch + dz * side,
+                0.55 + RANDOM.nextDouble() * 0.25,
+                dz * c.bailLaunch - dx * side);
+
+        if (combo > 2) {
+            p.displayClientMessage(Component.literal("§cBAILED§r after §e" + combo + "§r boings. Best: §a" + bestCombo), true);
+        }
+        PogoHud.popup(pick("BONK!", "OOF", "YEOWCH", "SKILL ISSUE", "FACEPLANT", "THE GROUND WON", "ow my everything",
+                "that was on purpose", "gravity: 1, you: 0"), 0xFFFF4444);
+        play(p, PogoSounds.BONK, 1.0f, 0.9f + RANDOM.nextFloat() * 0.3f);
+        play(p, PogoSounds.WHEEE, 0.8f, 0.7f + RANDOM.nextFloat() * 0.2f);
+        Level level = p.level();
+        for (int i = 0; i < 12; i++) {
+            double a = i / 12.0 * Math.PI * 2;
+            level.addParticle(ParticleTypes.CRIT, p.getX() + Math.cos(a) * 0.6, p.getEyeY() + 0.3, p.getZ() + Math.sin(a) * 0.6, 0, 0.05, 0);
+        }
+        puff(p, ParticleTypes.POOF, 20, 0.3);
+
+        combo = 0;
+        charge = 0;
+        tiltX = tiltZ = tiltVX = tiltVZ = 0;
+        dizzy = c.dizzyTicks;
+        crashLock = 16;
+        spinTicks = spinTotal = 22;
+        spinDir = RANDOM.nextBoolean() ? 1f : -1f;
+        peakHeight = 0;
+    }
+
+    /** Bonk into a wall while airborne and you bounce off it like a rubber ball. */
+    private static Vec3 ricochet(LocalPlayer p, PogoConfig c, Vec3 vel) {
+        if (!p.horizontalCollision) return vel;
+        double vx = vel.x, vz = vel.z;
+        boolean hit = false;
+        if (Math.abs(lastVel.x) > 0.12 && Math.abs(vel.x) < 1e-3) {
+            vx = -lastVel.x * c.wallBounce;
+            tiltX = -tiltX * 0.6;
+            tiltVX = -tiltVX * 0.5;
+            hit = true;
+        }
+        if (Math.abs(lastVel.z) > 0.12 && Math.abs(vel.z) < 1e-3) {
+            vz = -lastVel.z * c.wallBounce;
+            tiltZ = -tiltZ * 0.6;
+            tiltVZ = -tiltVZ * 0.5;
+            hit = true;
+        }
+        if (!hit) return vel;
+        play(p, PogoSounds.RICOCHET, 0.9f, 0.9f + RANDOM.nextFloat() * 0.4f);
+        puff(p, ParticleTypes.CRIT, 8, 0.3);
+        if (RANDOM.nextInt(2) == 0) PogoHud.popup(pick("RICOCHET!", "WALL BOING", "PINBALL MODE", "bonk (wall)"), 0xFFFFAA00);
+        return new Vec3(vx, Math.max(vel.y, 0.0) + 0.18, vz);
+    }
+
+    /** Landing on a mob counts as a bounce. The server launches the poor mob. */
+    private static void stompCheck(LocalPlayer p, PogoConfig c, Vec3 vel, boolean jumpDown, boolean dampen) {
+        AABB bb = p.getBoundingBox();
+        AABB feet = new AABB(bb.minX, bb.minY + vel.y - 0.2, bb.minZ, bb.maxX, bb.minY + 0.3, bb.maxZ);
+        List<Entity> hits = p.level().getEntities(p, feet,
+                e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e.getBoundingBox().maxY <= bb.minY + 0.6);
+        if (hits.isEmpty()) return;
+        bounce(p, c, -vel.y, jumpDown, dampen, true);
+        play(p, PogoSounds.SQUEAK, 1.0f, 0.8f + RANDOM.nextFloat() * 0.5f);
+        PogoHud.popup(pick("STOMP!", "GOOMBA'D", "sorry!!", "SQUISH", "boing on a " + hits.get(0).getType().getDescription().getString()), 0xFFFF8800);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private static void play(LocalPlayer p, SoundEvent sound, float volume, float pitch) {
+        p.level().playLocalSound(p.getX(), p.getY(), p.getZ(), sound, SoundSource.PLAYERS, volume, pitch, false);
+    }
+
+    private static void puff(LocalPlayer p, ParticleOptions type, int count, double spread) {
+        for (int i = 0; i < count; i++) {
+            p.level().addParticle(type,
+                    p.getX() + (RANDOM.nextDouble() - 0.5) * spread * 4, p.getY() + 0.1, p.getZ() + (RANDOM.nextDouble() - 0.5) * spread * 4,
+                    (RANDOM.nextDouble() - 0.5) * spread, RANDOM.nextDouble() * spread * 0.5, (RANDOM.nextDouble() - 0.5) * spread);
+        }
+    }
+
+    private static String pick(String... options) {
+        return options[RANDOM.nextInt(options.length)];
+    }
+
+    public static void reset() {
+        active = false;
+        tiltX = tiltZ = tiltVX = tiltVZ = prevTiltX = prevTiltZ = 0;
+        charge = 0;
+        combo = 0;
+        airTicks = 0;
+        dizzy = 0;
+        crashLock = 0;
+        peakHeight = 0;
+        lastVel = Vec3.ZERO;
+    }
+
+    // ---------------------------------------------------------------- read by HUD and camera
+
+    public static boolean isActive() {
+        return active;
+    }
+
+    /** Tilt in the view frame: x = to the right, y = forward. Interpolated. */
+    public static double[] viewTilt(float partial, float yawDegrees) {
+        double tx = Mth.lerp(partial, prevTiltX, tiltX);
+        double tz = Mth.lerp(partial, prevTiltZ, tiltZ);
+        double yaw = Math.toRadians(yawDegrees);
+        double forward = tx * -Math.sin(yaw) + tz * Math.cos(yaw);
+        double left = tx * Math.cos(yaw) + tz * Math.sin(yaw);
+        return new double[] {-left, forward};
+    }
+
+    public static float spinDegrees(float partial) {
+        if (spinTicks <= 0 || spinTotal == 0) return 0f;
+        float t = 1f - (spinTicks - partial) / spinTotal;
+        float eased = 1f - (1f - t) * (1f - t);
+        return spinDir * 360f * eased;
+    }
+
+    public static float chargeFraction() {
+        return charge / (float) Math.max(1, PogoConfig.get().chargeTicks);
+    }
+
+    public static int combo() { return combo; }
+    public static int bestCombo() { return bestCombo; }
+    public static double peakHeight() { return peakHeight; }
+    public static double bestHeight() { return bestHeight; }
+    public static boolean dizzy() { return dizzy > 0; }
+    public static int squashTicks() { return squashTicks; }
+
+    /** One line of state for logging and debugging. */
+    public static String debugState() {
+        return String.format(java.util.Locale.ROOT, "tilt=%.3f,%.3f charge=%d combo=%d air=%d dizzy=%d lock=%d",
+                tiltX, tiltZ, charge, combo, airTicks, dizzy, crashLock);
+    }
+}

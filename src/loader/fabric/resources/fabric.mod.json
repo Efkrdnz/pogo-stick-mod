@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["${mod_authors}"],
+  "license": "MIT",
+  "icon": "assets/goofypogo/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.efkrdnz.goofypogo.fabric.GoofyPogoFabric"],
+    "client": ["com.efkrdnz.goofypogo.fabric.GoofyPogoFabricClient"]
+  },
+  "mixins": ["goofypogo.mixins.json", "goofypogo.gui.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_range}",
+    "java": ">=${java_version}"
+  }
+}

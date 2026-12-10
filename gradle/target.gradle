@@ -1,0 +1,87 @@
+// Shared build logic for one target (Minecraft version + loader).
+// Each targets/<name>/gradle.properties sets: minecraft_version, loader, loom.platform,
+// java_version, src_dirs and the loader version properties.
+apply plugin: "dev.architectury.loom"
+apply plugin: "maven-publish"
+
+def mc = project.property("minecraft_version") as String
+def loader = project.property("loader") as String
+def javaVersion = project.property("java_version") as int
+
+version = "${rootProject.property("mod_version")}+${mc}-${loader}"
+group = rootProject.property("mod_group")
+base.archivesName = "goofypogo"
+
+repositories {
+    maven { url = "https://maven.fabricmc.net/" }
+    maven { url = "https://maven.neoforged.net/releases/" }
+    maven { url = "https://maven.minecraftforge.net/" }
+}
+
+loom {
+    silentMojangMappingsLicense()
+    if (loader == "forge") {
+        forge {
+            mixinConfig "goofypogo.mixins.json"
+        }
+    }
+    runs {
+        configureEach {
+            ideConfigGenerated(false)
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${mc}"
+    mappings loom.officialMojangMappings()
+    if (loader == "fabric") {
+        modImplementation "net.fabricmc:fabric-loader:${project.property("fabric_loader_version")}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}"
+    } else if (loader == "forge") {
+        forge "net.minecraftforge:forge:${mc}-${project.property("forge_version")}"
+    } else if (loader == "neoforge") {
+        neoForge "net.neoforged:neoforge:${project.property("neoforge_version")}"
+    }
+}
+
+// Source is assembled from shared folders under src/ (see src_dirs in each target).
+def srcRoots = (project.property("src_dirs") as String).split(",").collect { rootProject.file("src/${it.trim()}") }
+// -Pdevtest adds the automated playtest harness (never part of a release jar).
+if (rootProject.hasProperty("devtest")) srcRoots += rootProject.file("src/devtest/${loader}-${mc}")
+sourceSets {
+    main {
+        java.srcDirs = srcRoots.collect { new File(it, "java") }.findAll { it.exists() }
+        resources.srcDirs = srcRoots.collect { new File(it, "resources") }.findAll { it.exists() }
+    }
+}
+
+def expandProps = [
+        version          : project.version,
+        mod_id           : rootProject.property("mod_id"),
+        mod_name         : rootProject.property("mod_name"),
+        mod_authors      : rootProject.property("mod_authors"),
+        mod_description  : rootProject.property("mod_description"),
+        minecraft_range  : project.property("minecraft_range"),
+        loader_range     : project.findProperty("loader_range") ?: "*",
+        java_compat      : "JAVA_${javaVersion}",
+        java_version     : javaVersion,
+]
+
+processResources {
+    inputs.properties(expandProps)
+    filesMatching(["fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "goofypogo.mixins.json", "pack.mcmeta"]) {
+        expand(expandProps)
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = javaVersion
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion(javaVersion)
+    targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
