@@ -54,6 +54,8 @@ public final class PogoConfig {
     // --- Momentum ---
     /** Share of your horizontal speed kept through a bounce. */
     public double momentumKeep = 0.88;
+    /** Share of horizontal speed kept per airborne tick. Vanilla air drag keeps 0.91, which kills all momentum. */
+    public double airMomentum = 0.985;
     /** Horizontal steering while airborne. */
     public double airControl = 0.0035;
     /** Horizontal speed cap. */

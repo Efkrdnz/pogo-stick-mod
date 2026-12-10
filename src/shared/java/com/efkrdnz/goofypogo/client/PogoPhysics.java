@@ -142,7 +142,9 @@ public final class PogoPhysics {
             airTicks++;
             peakHeight = Math.max(peakHeight, p.getY() - launchY);
             if (crashLock == 0) {
-                vel = vel.add(ix * c.airControl, 0, iz * c.airControl);
+                // Undo vanilla's air drag (x0.91 per tick) so momentum carries from bounce to bounce.
+                double undrag = c.airMomentum / 0.91;
+                vel = new Vec3(vel.x * undrag + ix * c.airControl, vel.y, vel.z * undrag + iz * c.airControl);
                 vel = ricochet(p, c, vel);
                 p.setDeltaMovement(vel);
                 if (vel.y < -0.15) stompCheck(p, c, vel, jumpDown, dampen);
@@ -196,6 +198,8 @@ public final class PogoPhysics {
             vz *= c.maxHorizontal / h;
         }
         p.setDeltaMovement(vx, ay * power, vz);
+        // Leave the ground now, or next tick's move gets ground friction and eats half the momentum.
+        p.setOnGround(false);
 
         // The stick has opinions.
         tiltVX += (RANDOM.nextDouble() - 0.5) * 2 * c.veer;
@@ -341,6 +345,11 @@ public final class PogoPhysics {
         double forward = tx * -Math.sin(yaw) + tz * Math.cos(yaw);
         double left = tx * Math.cos(yaw) + tz * Math.sin(yaw);
         return new double[] {-left, forward};
+    }
+
+    /** World-space tilt (x, z), interpolated. */
+    public static double[] worldTilt(float partial) {
+        return new double[] {Mth.lerp(partial, prevTiltX, tiltX), Mth.lerp(partial, prevTiltZ, tiltZ)};
     }
 
     public static float spinDegrees(float partial) {

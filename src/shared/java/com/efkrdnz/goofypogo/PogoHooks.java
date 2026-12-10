@@ -10,6 +10,8 @@ import java.util.function.Predicate;
  */
 public final class PogoHooks {
     public static Predicate<Entity> isLocalPogoPlayer = e -> false;
+    /** Runs at the end of every client tick. Used by the dev playtest harness; a no-op otherwise. */
+    public static Runnable clientTick = () -> {};
 
     private PogoHooks() {}
 }

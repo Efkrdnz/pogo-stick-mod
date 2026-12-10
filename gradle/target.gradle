@@ -29,6 +29,11 @@ loom {
         configureEach {
             ideConfigGenerated(false)
         }
+        if (rootProject.hasProperty("devtest")) {
+            client {
+                vmArg "-Dgoofypogo.devtest=true"
+            }
+        }
     }
 }
 
@@ -48,7 +53,7 @@ dependencies {
 // Source is assembled from shared folders under src/ (see src_dirs in each target).
 def srcRoots = (project.property("src_dirs") as String).split(",").collect { rootProject.file("src/${it.trim()}") }
 // -Pdevtest adds the automated playtest harness (never part of a release jar).
-if (rootProject.hasProperty("devtest")) srcRoots += rootProject.file("src/devtest/${loader}-${mc}")
+if (rootProject.hasProperty("devtest")) srcRoots += rootProject.file("src/devtest/${mc}")
 sourceSets {
     main {
         java.srcDirs = srcRoots.collect { new File(it, "java") }.findAll { it.exists() }
@@ -70,7 +75,7 @@ def expandProps = [
 
 processResources {
     inputs.properties(expandProps)
-    filesMatching(["fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "goofypogo.mixins.json", "pack.mcmeta"]) {
+    filesMatching(["fabric.mod.json", "META-INF/mods.toml", "META-INF/neoforge.mods.toml", "goofypogo.mixins.json", "goofypogo.gui.mixins.json", "pack.mcmeta"]) {
         expand(expandProps)
     }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

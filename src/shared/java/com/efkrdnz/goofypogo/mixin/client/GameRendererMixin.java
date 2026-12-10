@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-    @Inject(method = "bobHurt", at = @At("TAIL"))
+    @Inject(method = "bobHurt", at = @At("RETURN"))
     private void goofypogo$tiltCamera(PoseStack pose, float partial, CallbackInfo ci) {
         PogoClient.tiltCamera(pose, partial);
     }

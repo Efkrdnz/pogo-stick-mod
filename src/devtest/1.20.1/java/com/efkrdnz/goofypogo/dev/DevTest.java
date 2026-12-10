@@ -3,7 +3,7 @@ package com.efkrdnz.goofypogo.dev;
 import com.efkrdnz.goofypogo.GoofyPogo;
 import com.efkrdnz.goofypogo.client.PogoHud;
 import com.efkrdnz.goofypogo.client.PogoPhysics;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import com.efkrdnz.goofypogo.PogoHooks;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -44,7 +44,7 @@ public final class DevTest {
     private DevTest() {}
 
     public static void start() {
-        ClientTickEvents.END_CLIENT_TICK.register(DevTest::tick);
+        PogoHooks.clientTick = () -> tick(Minecraft.getInstance());
     }
 
     private static void tick(Minecraft mc) {
@@ -56,8 +56,7 @@ public final class DevTest {
                 LevelSettings settings = new LevelSettings(name, GameType.SURVIVAL, false, Difficulty.PEACEFUL, true,
                         new GameRules(), WorldDataConfiguration.DEFAULT);
                 mc.createWorldOpenFlows().createFreshLevel(name, settings, new WorldOptions(42L, false, false),
-                        registries -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-                        new TitleScreen());
+                        registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions());
             }
             return;
         }
@@ -92,10 +91,11 @@ public final class DevTest {
             for (int x = -4; x <= 4; x++) for (int y = 0; y < 6; y++) level.setBlockAndUpdate(base.offset(x, y, 0), Blocks.STONE.defaultBlockState());
         });
         up.setDown(up.isDown() || (s >= 540 && s < 556));            // lean into the wall
-        if (s == 600) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (s == 600 || s == 455) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (s == 462) mc.options.setCameraType(CameraType.FIRST_PERSON);
         if (s == 640) mc.options.setCameraType(CameraType.FIRST_PERSON);
 
-        if (s == 30 || s == 95 || s == 205 || s == 330 || s == 395 || s == 472 || s == 478 || s == 560 || s == 620) shot(mc, "s" + s);
+        if (s == 30 || s == 95 || s == 205 || s == 330 || s == 395 || s == 440 || s == 450 || s == 458 || s == 466 || s == 554 || s == 560 || s == 620) shot(mc, "s" + s);
 
         var p = mc.player;
         var v = p.getDeltaMovement();
