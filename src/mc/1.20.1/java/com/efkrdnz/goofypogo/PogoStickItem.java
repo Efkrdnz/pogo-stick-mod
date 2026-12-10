@@ -1,7 +1,6 @@
 package com.efkrdnz.goofypogo;
 
 import java.util.List;
-import javax.annotation.Nullable;
 
 import com.efkrdnz.goofypogo.server.ServerPogo;
 import net.minecraft.network.chat.Component;
@@ -35,7 +34,7 @@ public class PogoStickItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> lines, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Level level, List<Component> lines, TooltipFlag flag) {
         lines.addAll(GoofyPogo.tooltip(tier));
     }
 }
