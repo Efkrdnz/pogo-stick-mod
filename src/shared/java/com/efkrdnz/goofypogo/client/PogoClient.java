@@ -6,6 +6,7 @@ import com.efkrdnz.goofypogo.PogoHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import net.minecraft.world.entity.player.Player;
@@ -67,12 +68,16 @@ public final class PogoClient {
             float k = Math.max(0f, (PogoPhysics.squashTicks() - partial) / 4f);
             squash = (float) Math.sin(k * Math.PI);
         }
-        return new float[] {(float) tx, (float) tz, spin, squash};
+        return new float[] {(float) tx, (float) tz, spin, squash, riderCharge(player)};
     }
 
     /** Third-person model: lean with the stick, squash on landing, flip on a bail. */
+    public static final float RIDE_HEIGHT = 0.19f;
+
     public static void applyModelPose(PoseStack pose, float[] p) {
         if (p == null) return;
+        // Stand on the pegs: the stick's foot touches the ground, so the rider floats a little.
+        pose.translate(0, RIDE_HEIGHT, 0);
         double angle = Math.hypot(p[0], p[1]);
         if (angle > 1e-4) {
             // Rotating "up" about (tz, 0, -tx) tips the head toward (tx, tz).
@@ -88,5 +93,30 @@ public final class PogoClient {
 
     public static void tiltModel(Player player, PoseStack pose, float partial) {
         applyModelPose(pose, modelPose(player, partial));
+    }
+
+    // Rider pose: both hands on the handlebar in front of the hips, legs straight on the foot pegs.
+    public static float armPitch = -0.45f, armYaw = 0f, legSpread = 0.06f;
+
+    /** Puts a model's arms on the handlebar and its feet on the pegs. charge squashes the arms down a bit. */
+    public static void poseRider(ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg, float charge) {
+        float pitch = armPitch + charge * 0.25f;
+        rightArm.xRot = pitch;
+        rightArm.yRot = -armYaw;
+        rightArm.zRot = 0f;
+        leftArm.xRot = pitch;
+        leftArm.yRot = armYaw;
+        leftArm.zRot = 0f;
+        rightLeg.xRot = 0f;
+        rightLeg.yRot = 0f;
+        rightLeg.zRot = legSpread;
+        leftLeg.xRot = 0f;
+        leftLeg.yRot = 0f;
+        leftLeg.zRot = -legSpread;
+    }
+
+    /** Charge used to pose a rider; only the local player has one. */
+    public static float riderCharge(Player player) {
+        return player == Minecraft.getInstance().player ? PogoPhysics.chargeFraction() : 0f;
     }
 }

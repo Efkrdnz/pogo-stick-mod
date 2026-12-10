@@ -47,6 +47,9 @@ While you're charging, the stick still wobbles: keep it balanced, or you'll tip 
 - **Combo counter** with rainbow text, peak height, and shouty popups (`SKILL ISSUE`, `GOOMBA'D`, `TO THE MOON`…).
 - **Synthesized cartoon sounds:** boings, a clown horn honk, bonk + birdies, slide whistle, rubber squeak.
 - No fall damage while you are on the pogo. The spring takes it.
+- **A real 3D pogo stick** (handlebar with red grips, clown horn, yellow spring, foot pegs) that you ride:
+  both hands on the handlebar, feet on the pegs, the stick's rubber foot on the ground. Charging squashes you down
+  onto it. In first person you see the handlebar and horn in front of you.
 
 ### HUD
 
@@ -91,7 +94,7 @@ src/mc/<version>/     the few things that differ per Minecraft version (Compat, 
                       player-model mixin, recipes, goofypogo.version.mixins.json)
 src/loader/<loader>/  entrypoints and mod metadata per loader
 targets/<mc>-<loader>/gradle.properties   versions + which src folders to use
-tools/                scripts that synthesize the sounds and draw the textures
+tools/                scripts that synthesize the sounds, draw the textures and build the 3D stick model
 ```
 
 To add a version, create `src/mc/<version>/` with a `Compat` class, then add a `targets/<version>-<loader>/` folder.
@@ -111,3 +114,12 @@ stick in your hand and presses keys on a script: idle bounces, a lean in each di
 auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, an over-lean bail and wall ricochets in a stone pen. Every tick goes to
 `targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
 is only compiled with `-Pdevtest` and is never in a release jar.
+
+```bash
+tools/posetest.sh 1.21.1-fabric
+```
+
+A shorter run that freezes the rider and screenshots the pose from the front, back and side, in first person and
+in the inventory. Use it after changing the model in `tools/gen_model.py` (run `python3 tools/gen_model.py`) or the
+arm pose in `PogoClient.poseRider`. The held-item transform in the model is solved against `armPitch`, so change
+them together.

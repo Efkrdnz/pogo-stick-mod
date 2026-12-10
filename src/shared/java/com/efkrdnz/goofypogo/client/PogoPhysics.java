@@ -60,6 +60,9 @@ public final class PogoPhysics {
     static int squashTicks;
     static Level lastLevel;
 
+    /** Dev only: hold the rider still (no bouncing, no wobble) so poses can be screenshotted. */
+    public static boolean debugFreeze;
+
     private PogoPhysics() {}
 
     public static void tick(LocalPlayer p) {
@@ -83,6 +86,10 @@ public final class PogoPhysics {
             launchY = p.getY();
         }
 
+        if (debugFreeze) {
+            tiltX = tiltZ = tiltVX = tiltVZ = 0;
+            return;
+        }
         PogoConfig c = PogoConfig.get();
         Minecraft mc = Minecraft.getInstance();
         Options o = mc.options;

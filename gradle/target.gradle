@@ -32,6 +32,7 @@ loom {
         if (rootProject.hasProperty("devtest")) {
             client {
                 vmArg "-Dgoofypogo.devtest=true"
+                if (rootProject.hasProperty("posetest")) vmArg "-Dgoofypogo.posetest=true"
             }
         }
     }

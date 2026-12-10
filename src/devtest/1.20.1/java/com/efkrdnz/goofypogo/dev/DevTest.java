@@ -41,7 +41,42 @@ public final class DevTest {
     private static boolean worldRequested;
     private static PrintWriter log;
 
+    private static final boolean POSE = Boolean.getBoolean("goofypogo.posetest");
+
     private DevTest() {}
+
+    /** Short run that only screenshots the rider pose and the item from every angle. */
+    private static void pose(Minecraft mc, int s) {
+        PogoPhysics.debugFreeze = true;
+        if (s == 4) mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        if (s == 10) shot(mc, "pose_front");
+        if (s == 12) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (s == 18) shot(mc, "pose_back");
+        // Side view: the local player is never drawn from another entity's camera, so instead the
+        // head (and camera) turns 90 degrees while the body is held still.
+        if (s >= 20 && s < 28) {
+            mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+            var p = mc.player;
+            p.setYRot(90f);
+            p.yRotO = 90f;
+            p.setYHeadRot(90f);
+            p.yHeadRotO = 90f;
+            p.setYBodyRot(0f);
+            p.yBodyRotO = 0f;
+        }
+        if (s == 26) shot(mc, "pose_side");
+        if (s == 28) {
+            mc.options.setCameraType(CameraType.FIRST_PERSON);
+            mc.player.setYRot(0f);
+        }
+        if (s == 34) shot(mc, "pose_firstperson");
+        if (s == 36) mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+        if (s == 42) shot(mc, "pose_inventory");
+        if (s == 46) {
+            log.close();
+            mc.stop();
+        }
+    }
 
     public static void start() {
         PogoHooks.clientTick = () -> tick(Minecraft.getInstance());
@@ -60,7 +95,7 @@ public final class DevTest {
             }
             return;
         }
-        if (mc.screen != null) mc.setScreen(null);
+        if (mc.screen != null && !(POSE && t >= 60 + 30)) mc.setScreen(null);
         t++;
         KeyMapping up = mc.options.keyUp, right = mc.options.keyRight, jump = mc.options.keyJump, sprint = mc.options.keySprint;
 
@@ -74,6 +109,10 @@ public final class DevTest {
         if (t < 60) return;
         int s = t - 60;
         if (s == 0) open(mc);
+        if (POSE) {
+            pose(mc, s);
+            return;
+        }
 
         // Script (ticks after setup)
         KeyMapping left = mc.options.keyLeft;
