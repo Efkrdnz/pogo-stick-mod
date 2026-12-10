@@ -121,8 +121,11 @@ public final class DevTest {
         boolean compressing = PogoPhysics.isCompressing();
         up.setDown((s >= 80 && s < 84) || (s >= 420 && s < 470) || (s >= 540 && s < 546)); // W; long lean (tops out, no fall); into wall
         mc.options.keyDown.setDown(s >= 100 && s < 104);             // S
-        right.setDown(s >= 130 && s < 134);                          // D
-        left.setDown((s >= 150 && s < 154) || (s >= 600 && s < 604)); // A (second one in third person)
+        // Zigzag bot in the corridor: always lean away from the wall you're flying at (A leans +x, D leans -x).
+        boolean zig = s >= 626 && s < 760;
+        double vxNow = mc.player.getDeltaMovement().x;
+        right.setDown((s >= 130 && s < 134) || (zig && vxNow > 0.01));     // D
+        left.setDown((s >= 150 && s < 154) || (s >= 600 && s < 604) || (zig && vxNow < -0.01)); // A
         jump.setDown((s >= 170 && s < 200)                           // short charge, manual release
                 || (s >= 228 && s < 320)                             // hold past 3 s: auto release
                 || (s >= 330 && s < 346 && !compressing));           // let go the instant it squashes: PERFECT
@@ -138,17 +141,27 @@ public final class DevTest {
             for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) for (int y = 0; y < 6; y++)
                 if (Math.abs(x) == 4 || Math.abs(z) == 4) level.setBlockAndUpdate(base.offset(x, y, z), Blocks.STONE.defaultBlockState());
         });
+        if (s == 620) onServer(mc, (server, sp) -> {
+            ServerLevel level = server.overworld();
+            BlockPos base = BlockPos.containing(sp.getX(), -60, sp.getZ()); // a tall corridor, 3 wide along x
+            for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) for (int y = 0; y < 30; y++) {
+                boolean wall = Math.abs(x) == 2;
+                if (wall || y < 6) level.setBlockAndUpdate(base.offset(x, y, z), wall ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            }
+            sp.teleportTo(base.getX() + 0.5, -60, base.getZ() + 0.5);
+        });
+        if (s == 625) mc.player.setDeltaMovement(0.35, 0.6, 0); // shove toward the +x wall
         if (s == 250 || s == 590) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
-        if (s == 300 || s == 640) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        if (s == 300 || s == 750) mc.options.setCameraType(CameraType.FIRST_PERSON);
 
-        if (s == 30 || s == 86 || s == 106 || s == 136 || s == 156 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 607) shot(mc, "s" + s);
+        if (s == 30 || s == 86 || s == 106 || s == 136 || s == 156 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 607 || s == 680 || s == 740) shot(mc, "s" + s);
 
         var p = mc.player;
         var v = p.getDeltaMovement();
         String popup = PogoHud.takePopup();
         log.printf(Locale.ROOT, "%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%b,%s,%s%n", s, p.getX(), p.getY(), p.getZ(), v.x, v.y, v.z,
                 p.onGround(), PogoPhysics.debugState() + viewTilt(p.getYRot()), popup == null ? "" : popup);
-        if (s == 700) {
+        if (s == 760) {
             log.close();
             mc.stop();
         }

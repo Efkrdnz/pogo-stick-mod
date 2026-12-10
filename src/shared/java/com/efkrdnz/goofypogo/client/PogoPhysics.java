@@ -44,6 +44,9 @@ public final class PogoPhysics {
     // fully charged and lets go by itself.
     static boolean compressing;
     static int wallCooldown;
+    // The last wall you bumped (normal pointing away from it) and how many ticks you can still kick off it.
+    static double wallNX, wallNZ;
+    static int wallGrace;
     static int compressTicks;
     static double storedImpact;
     static Vec3 storedVel = Vec3.ZERO;
@@ -137,11 +140,13 @@ public final class PogoPhysics {
 
         if (wallCooldown > 0) wallCooldown--;
 
-        // Walls bounce you off, in the air and on the landing tick alike.
-        if (!compressing) ricochet(p, c, ground);
+        // Bend away from a wall as you hit it to kick off it, in the air or on the landing tick.
+        boolean kicked = !compressing && wallJump(p, c);
 
         Vec3 vel = p.getDeltaMovement();
-        if (compressing) {
+        if (kicked) {
+            airTicks = 0;
+        } else if (compressing) {
             compressTick(p, c, jumpDown, ground);
         } else if (ground) {
             land(p, c, Math.max(0, -lastVel.y), jumpDown, dampen);
@@ -255,33 +260,53 @@ public final class PogoPhysics {
         }
     }
 
-    /** Bonk into a wall while airborne and you bounce off it like a rubber ball. */
-    private static void ricochet(LocalPlayer p, PogoConfig c, boolean ground) {
-        if (!p.horizontalCollision || wallCooldown > 0) return;
+    /**
+     * Wall jump. Hitting a wall does nothing by itself: you only kick off it if you are leaning away from
+     * it, so the stick's foot is the part that hits. Then you fly up and away, and leaning the other way
+     * before the next wall lets you climb between two walls in a zigzag.
+     */
+    private static boolean wallJump(LocalPlayer p, PogoConfig c) {
+        if (wallGrace > 0) wallGrace--;
         Vec3 vel = p.getDeltaMovement();
-        double vx = vel.x, vz = vel.z;
-        boolean hit = false;
-        if (Math.abs(lastVel.x) > 0.03 && Math.abs(vel.x) < 1e-3) {
-            vx = -Math.signum(lastVel.x) * Math.max(Math.abs(lastVel.x) * c.wallBounce, c.wallKick);
-            tiltX = -tiltX * 0.6;
-            tiltVX = -tiltVX * 0.5;
-            hit = true;
+        if (p.horizontalCollision) {
+            // The wall's normal (pointing away from it), from whichever axis just got stopped.
+            double nx = 0, nz = 0;
+            if (Math.abs(lastVel.x) > 0.03 && Math.abs(vel.x) < 1e-3) nx = -Math.signum(lastVel.x);
+            if (Math.abs(lastVel.z) > 0.03 && Math.abs(vel.z) < 1e-3) nz = -Math.signum(lastVel.z);
+            if (nx != 0 || nz != 0) {
+                double len = Math.hypot(nx, nz);
+                wallNX = nx / len;
+                wallNZ = nz / len;
+                wallGrace = 6; // bend away within ~0.3 s of the bump and it still counts
+            }
         }
-        if (Math.abs(lastVel.z) > 0.03 && Math.abs(vel.z) < 1e-3) {
-            vz = -Math.signum(lastVel.z) * Math.max(Math.abs(lastVel.z) * c.wallBounce, c.wallKick);
-            tiltZ = -tiltZ * 0.6;
-            tiltVZ = -tiltVZ * 0.5;
-            hit = true;
+        if (wallGrace == 0 || wallCooldown > 0) return false;
+        double nx = wallNX, nz = wallNZ;
+        if (tiltX * nx + tiltZ * nz < c.wallJumpLean) return false; // not bending away from the wall: just bump
+        // Still touching that wall?
+        if (p.level().noCollision(p, p.getBoundingBox().move(-nx * 0.1, 0, -nz * 0.1))) {
+            wallGrace = 0;
+            return false;
         }
-        if (!hit) return;
+
+        wallGrace = 0;
         wallCooldown = 4;
-        // A landing this tick takes its momentum from lastVel, so point that away from the wall too.
-        lastVel = new Vec3(vx, lastVel.y, vz);
-        p.setDeltaMovement(vx, ground ? vel.y : Math.max(vel.y, 0.0) + 0.18, vz);
+        double vx = vel.x + nx * c.wallJumpOut;
+        double vz = vel.z + nz * c.wallJumpOut;
+        p.setDeltaMovement(vx, Math.max(vel.y, c.wallJumpUp), vz);
+        // The kick takes some of the lean out, so you can swing it the other way for the next wall.
+        tiltX *= 0.5;
+        tiltZ *= 0.5;
+        tiltVX *= 0.3;
+        tiltVZ *= 0.3;
+        launchY = Math.min(launchY, p.getY());
+        combo++;
+        bestCombo = Math.max(bestCombo, combo);
         play(p, PogoSounds.RICOCHET, 0.9f, 0.9f + RANDOM.nextFloat() * 0.4f);
-        play(p, PogoSounds.BONK, 0.5f, 1.2f + RANDOM.nextFloat() * 0.3f);
+        play(p, PogoSounds.BOING, 0.8f, 1.1f + RANDOM.nextFloat() * 0.2f);
         puff(p, ParticleTypes.CRIT, 8, 0.3);
-        if (RANDOM.nextInt(2) == 0) PogoHud.popup(pick("RICOCHET!", "WALL BOING", "PINBALL MODE", "bonk (wall)"), 0xFFFFAA00);
+        PogoHud.popup(pick("WALL JUMP!", "PARKOUR!", "WALL BOING", "PINBALL MODE", "SPIDER-POGO"), 0xFFFFAA00);
+        return true;
     }
 
     /** Landing on a mob counts as a bounce. The server launches the poor mob. */
@@ -321,6 +346,7 @@ public final class PogoPhysics {
         compressTicks = 0;
         combo = 0;
         airTicks = 0;
+        wallGrace = wallCooldown = 0;
         peakHeight = 0;
         lastVel = Vec3.ZERO;
     }

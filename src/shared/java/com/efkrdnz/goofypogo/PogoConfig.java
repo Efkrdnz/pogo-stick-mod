@@ -17,7 +17,7 @@ public final class PogoConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static PogoConfig instance = new PogoConfig();
     /** Bump when defaults change in a way old config files should not override. */
-    private static final int CURRENT_VERSION = 5;
+    private static final int CURRENT_VERSION = 6;
 
     /** Config format version. Files from an older version are backed up and replaced with the new defaults. */
     public int configVersion = CURRENT_VERSION;
@@ -63,10 +63,12 @@ public final class PogoConfig {
     public double airControl = 0.0035;
     /** Horizontal speed cap. */
     public double maxHorizontal = 1.6;
-    /** Speed kept when you ricochet off a wall. */
-    public double wallBounce = 0.9;
-    /** Minimum push away from a wall you bump into, so even slow bumps bounce you off. */
-    public double wallKick = 0.3;
+    /** Wall jump: hit a wall while leaning away from it by at least this much (radians) and you kick off it. */
+    public double wallJumpLean = 0.12;
+    /** Upward speed of a wall jump. High enough to climb between two walls by zigzagging. */
+    public double wallJumpUp = 0.95;
+    /** Speed away from the wall on a wall jump. */
+    public double wallJumpOut = 0.5;
 
     // --- Goofiness ---
     /** Camera roll follows the stick. Turn off if you get seasick. */
