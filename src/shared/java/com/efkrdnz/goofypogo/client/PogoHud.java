@@ -4,9 +4,10 @@ import com.efkrdnz.goofypogo.PogoConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
-/** Lean bubble, charge bar, combo counter and the shouty popups. Drawn with GuiGraphics only. */
+/** Lean bubble, the pogo bar (in place of the XP bar), combo counter and the shouty popups. Drawn with GuiGraphics only. */
 public final class PogoHud {
     private static String popupText;
     private static int popupColor;
@@ -53,7 +54,12 @@ public final class PogoHud {
 
         if (!PogoPhysics.isActive()) return;
 
-        // Lean bubble: a box with the crash zone outside the yellow ring. The dot is the top of the stick.
+        if (PogoConfig.get().leanOverlay) renderLeanOverlay(g, font, w, h, partial, mc);
+        renderPogoBar(g, font, w, h);
+    }
+
+    /** Lean bubble and combo, right of the hotbar. The dot is the top of the stick. */
+    private static void renderLeanOverlay(GuiGraphics g, Font font, int w, int h, float partial, Minecraft mc) {
         int size = 34;
         int cx = w / 2 + 91 + 8 + size / 2 + 4;
         int cy = h - size / 2 - 3;
@@ -74,25 +80,73 @@ public final class PogoHud {
         if (danger >= 0.9 && (age / 2) % 2 == 0) dot = 0xFFFFFFFF;
         g.fill(cx + dx - 2, cy + dy - 2, cx + dx + 2, cy + dy + 2, dot);
 
-        // Charge bar, left of the hotbar.
-        int bx = w / 2 - 91 - 12;
-        int barH = 30;
-        int by = h - 3 - barH;
-        float charge = PogoPhysics.chargeFraction();
-        g.fill(bx - 1, by - 1, bx + 6, by + barH + 1, 0xAA000000);
-        int filled = (int) (barH * charge);
-        int chargeColor = charge >= 1f ? ((age / 2) % 2 == 0 ? 0xFFFFFFFF : 0xFFFF55FF) : 0xFF33CCFF;
-        if (filled > 0) g.fill(bx, by + barH - filled, bx + 5, by + barH, chargeColor);
-
-        // Combo and height, above the hotbar on the right.
         int combo = PogoPhysics.combo();
         if (combo > 1) {
             int hue = (age * 12) % 360;
             String txt = "x" + combo + (combo >= 50 ? " BOINGS!!!" : combo >= 10 ? " BOINGS!" : " boings");
             g.drawString(font, txt, cx - r - 1, cy - r - 12, 0xFF000000 | hsv(hue), true);
         }
-        String height = String.format("%.1fm", PogoPhysics.peakHeight());
-        g.drawString(font, height, bx - font.width(height) - 3, h - 11, 0xFFDDDDDD, true);
+    }
+
+    /** True while the pogo bar replaces the experience bar. */
+    public static boolean hidesXpBar() {
+        Minecraft mc = Minecraft.getInstance();
+        return PogoConfig.get().hud && mc.player != null && PogoPhysics.isActive();
+    }
+
+    // The pogo bar, drawn where the experience bar goes: pink charge while you squash the spring, and a
+    // dim bar showing how hard your last bounce was otherwise. The number above it is your peak height.
+    private static final int BAR_EDGE = 0xFF2A0A24, BAR_BACK = 0xFF4A1640, BAR_NOTCH = 0xFF2A0A24;
+    private static final int CHARGE_TOP = 0xFFFF9BE6, CHARGE = 0xFFFF3DB8, LAST_BOUNCE = 0xFF9B3E8A, HEIGHT_TEXT = 0xFFFF6FD0;
+
+    private static void renderPogoBar(GuiGraphics g, Font font, int w, int h) {
+        int x0 = w / 2 - 91, y0 = h - 29, width = 182;
+        g.fill(x0, y0, x0 + width, y0 + 5, BAR_EDGE);
+        g.fill(x0 + 1, y0 + 1, x0 + width - 1, y0 + 4, BAR_BACK);
+
+        int fill;
+        int color, top;
+        if (PogoPhysics.isCompressing()) {
+            float charge = PogoPhysics.chargeFraction();
+            fill = Math.round((width - 2) * charge);
+            boolean flash = charge >= 1f && (age / 2) % 2 == 0;
+            color = flash ? 0xFFFFFFFF : CHARGE;
+            top = flash ? 0xFFFFFFFF : CHARGE_TOP;
+        } else {
+            fill = (int) Math.round((width - 2) * Mth.clamp(PogoPhysics.lastLaunchPower() / PogoConfig.get().maxBounce, 0, 1));
+            color = top = LAST_BOUNCE;
+        }
+        if (fill > 0) {
+            g.fill(x0 + 1, y0 + 1, x0 + 1 + fill, y0 + 4, color);
+            g.fill(x0 + 1, y0 + 1, x0 + 1 + fill, y0 + 2, top);
+        }
+        for (int i = 1; i < 10; i++) {
+            int nx = x0 + i * width / 10;
+            g.fill(nx, y0 + 1, nx + 1, y0 + 4, BAR_NOTCH);
+        }
+
+        double peak = PogoPhysics.peakHeight();
+        if (peak >= 0.05) {
+            String txt = String.format(java.util.Locale.ROOT, "%.1fm", peak);
+            int tx = (w - font.width(txt)) / 2, ty = h - 35;
+            // Outlined like the experience level.
+            g.drawString(font, txt, tx + 1, ty, 0xFF000000, false);
+            g.drawString(font, txt, tx - 1, ty, 0xFF000000, false);
+            g.drawString(font, txt, tx, ty + 1, 0xFF000000, false);
+            g.drawString(font, txt, tx, ty - 1, 0xFF000000, false);
+            g.drawString(font, txt, tx, ty, HEIGHT_TEXT, false);
+        }
+    }
+
+    /** Left click with a pogo: show or hide the lean overlay. Saved to the config. */
+    public static void toggleLeanOverlay() {
+        PogoConfig c = PogoConfig.get();
+        c.leanOverlay = !c.leanOverlay;
+        PogoConfig.save();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) {
+            mc.player.displayClientMessage(Component.literal("Lean overlay: " + (c.leanOverlay ? "§aON" : "§cOFF")), true);
+        }
     }
 
     private static int hsv(int hue) {

@@ -83,6 +83,8 @@ public final class PogoConfig {
     public boolean noFallDamage = true;
     /** Show the HUD (lean bubble, charge bar, combo). */
     public boolean hud = true;
+    /** The lean bubble and combo right of the hotbar. Left click with a pogo toggles it. */
+    public boolean leanOverlay = true;
 
     public static PogoConfig get() {
         return instance;
@@ -102,12 +104,21 @@ public final class PogoConfig {
                     }
                 }
             }
+            save();
+        } catch (Exception e) {
+            GoofyPogo.LOG.warn("Could not read {}, using defaults: {}", path, e.toString());
+        }
+    }
+
+    public static void save() {
+        Path path = Paths.get("config", GoofyPogo.MOD_ID + ".json");
+        try {
             Files.createDirectories(path.getParent());
             try (Writer w = Files.newBufferedWriter(path)) {
                 GSON.toJson(instance, w);
             }
         } catch (Exception e) {
-            GoofyPogo.LOG.warn("Could not read {}, using defaults: {}", path, e.toString());
+            GoofyPogo.LOG.warn("Could not write {}: {}", path, e.toString());
         }
     }
 }

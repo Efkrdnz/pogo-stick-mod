@@ -1,6 +1,7 @@
 package com.efkrdnz.goofypogo.dev;
 
 import com.efkrdnz.goofypogo.GoofyPogo;
+import com.efkrdnz.goofypogo.PogoConfig;
 import com.efkrdnz.goofypogo.PogoTier;
 import com.efkrdnz.goofypogo.client.PogoHud;
 import com.efkrdnz.goofypogo.client.PogoPhysics;
@@ -41,6 +42,8 @@ public final class DevTest {
     private static int t = -1;
     private static boolean worldRequested;
     private static PrintWriter log;
+    private static final java.util.Map<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState> clicked = new java.util.HashMap<>();
+    private static boolean overlayBefore;
 
     private static final boolean POSE = Boolean.getBoolean("goofypogo.posetest");
 
@@ -121,6 +124,7 @@ public final class DevTest {
             sp.getInventory().setItem(2, new ItemStack(GoofyPogo.pogoStick(PogoTier.GOLD)));
             sp.getInventory().setItem(3, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND)));
             sp.getInventory().setItem(4, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)));
+            sp.giveExperienceLevels(7); // the pogo bar must hide the green level number too
             server.overworld().setDayTime(6000);
             sp.setYRot(0);
             sp.setXRot(10);
@@ -170,6 +174,24 @@ public final class DevTest {
             sp.teleportTo(base.getX() + 0.5, -60, base.getZ() + 0.5);
         });
         if (s == 765) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.GOLD))));
+        // Left click with a pogo: toggles the lean overlay and never breaks the block you look at.
+        if (s >= 866 && s < 902) mc.player.setXRot(80f);
+        if (s == 870) {
+            overlayBefore = PogoConfig.get().leanOverlay;
+            KeyMapping.click(mc.options.keyAttack.getDefaultKey());
+        }
+        mc.options.keyAttack.setDown(s >= 872 && s < 900);
+        if (s >= 872 && s < 900 && mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult hit
+                && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            clicked.putIfAbsent(hit.getBlockPos(), mc.level.getBlockState(hit.getBlockPos()));
+        }
+        if (s == 902) {
+            boolean kept = clicked.entrySet().stream().allMatch(e -> mc.level.getBlockState(e.getKey()) == e.getValue());
+            System.out.println("POGOTEST leftclick overlayToggled=" + (PogoConfig.get().leanOverlay != overlayBefore)
+                    + " blocksTargeted=" + clicked.size() + " allKept=" + kept);
+            KeyMapping.click(mc.options.keyAttack.getDefaultKey()); // toggle it back on
+        }
+        if (s == 906) mc.player.setXRot(10f);
         if (s == 910) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL))));
         if (s == 930) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (s == 860) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND))));
@@ -177,7 +199,7 @@ public final class DevTest {
         if (s == 250 || s == 590) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (s == 300 || s == 750) mc.options.setCameraType(CameraType.FIRST_PERSON);
 
-        if (s == 30 || s == 86 || s == 106 || s == 136 || s == 156 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 607 || s == 680 || s == 740 || s == 940 || s == 1000) shot(mc, "s" + s);
+        if (s == 30 || s == 86 || s == 106 || s == 136 || s == 156 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 607 || s == 680 || s == 740 || s == 885 || s == 940 || s == 1000) shot(mc, "s" + s);
 
         var p = mc.player;
         var v = p.getDeltaMovement();

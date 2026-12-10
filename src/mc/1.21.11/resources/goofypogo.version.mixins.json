@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "com.efkrdnz.goofypogo.mixin.client",
   "compatibilityLevel": "${java_compat}",
-  "client": ["PlayerRendererMixin", "AvatarRenderStateMixin", "PlayerModelMixin"],
+  "client": ["PlayerRendererMixin", "AvatarRenderStateMixin", "PlayerModelMixin", "XpBarMixin", "XpLevelMixin"],
   "injectors": { "defaultRequire": 1 }
 }

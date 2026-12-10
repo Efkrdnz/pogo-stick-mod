@@ -29,11 +29,12 @@ because the item must exist on both sides.
 | **Space** (hold) | Squash the spring. You stay planted while it charges. **Release** to launch, or keep holding and it lets go by itself after **3 seconds** at full power. The longer the charge, the bigger the jump. |
 | **Space** (land holding it, release instantly) | **PERFECT!** You keep your landing energy and get x1.3 on top. |
 | **Ctrl** (sprint key) | Careful "slow jump": small hops for precise footing, and most of your momentum is absorbed. |
-| Right click | Honk the horn. Nearby mobs jump in fright. |
+| Right click | Honk the horn (the ball squeaks). Nearby mobs jump in fright. |
+| Left click | Show or hide the lean bubble and combo. With a pogo in hand, left click never mines or attacks. |
 
 Every bounce throws you along the stick's axis, so your lean *is* your launch direction. You keep most of
 your horizontal momentum through each bounce, and a high fall springs you back up high (82% restitution).
-While you're charging, the stick still wobbles: keep it balanced, or you'll tip over before you even jump.
+While you're charging, the stick still wobbles, so keep it balanced.
 
 ### The goofy parts
 
@@ -54,10 +55,12 @@ While you're charging, the stick still wobbles: keep it balanced, or you'll tip 
 
 ### HUD
 
+- **Pogo bar** in place of the experience bar while you ride: it fills pink as you charge and flashes when full.
+  Between charges it shows, dimmer, how hard your last bounce was. The pink number above it is your peak height.
+  Your experience bar comes back when you put the pogo away.
 - **Lean bubble** (right of the hotbar). The dot is the top of your stick. It goes green, yellow, then flashing red
-  as you lean closer to the limit.
-- **Charge bar** (left of the hotbar) flashes when it is full.
-- **Combo** and **peak height** for the current hop.
+  as you lean closer to the limit. Left click toggles it (and the combo); the choice is saved in the config.
+- **Combo** above the bubble.
 
 ### Sticks and recipe
 
@@ -139,7 +142,7 @@ tools/playtest.sh 1.21.1-neoforge
 
 This launches the real game client in a virtual display (needs `xvfb-run`). It creates a flat world, puts the
 stick in your hand and presses keys on a script: idle bounces, a lean in each direction (checked against the view), a short charge, a full 3-second
-auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, a long lean to the limit, a bump into a wall (no jump without bending) and a zigzag wall-jump climb up a 3-wide chimney, a charge with the golden stick (full in 1.7 s), diamond bounces, and bouncy-ball bounces and a charge. Every tick goes to
+auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, a left click (toggles the overlay, breaks nothing), a long lean to the limit, a bump into a wall (no jump without bending) and a zigzag wall-jump climb up a 3-wide chimney, a charge with the golden stick (full in 1.7 s), diamond bounces, and bouncy-ball bounces and a charge. Every tick goes to
 `targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
 is only compiled with `-Pdevtest` and is never in a release jar.
 

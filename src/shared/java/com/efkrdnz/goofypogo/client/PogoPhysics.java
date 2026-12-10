@@ -45,6 +45,7 @@ public final class PogoPhysics {
     // fully charged and lets go by itself.
     static boolean compressing;
     static int wallCooldown;
+    static double lastPower;
     // The stick in hand this tick. Its material scales jump power and charge speed.
     static PogoTier tier = PogoTier.IRON;
     // The last wall you bumped (normal pointing away from it) and how many ticks you can still kick off it.
@@ -205,6 +206,7 @@ public final class PogoPhysics {
 
     /** Fires you along the stick's axis. */
     private static void launch(LocalPlayer p, PogoConfig c, double power, double keep, Vec3 momentum, boolean perfect, boolean useSurface) {
+        lastPower = power;
         double tilt = Math.hypot(tiltX, tiltZ);
         BlockState below = p.level().getBlockState(BlockPos.containing(p.getX(), p.getY() - 0.25, p.getZ()));
         double surface = 1.0;
@@ -381,6 +383,11 @@ public final class PogoPhysics {
     /** How squashed the spring is, 0 to 1. */
     public static float chargeFraction() {
         return compressing ? Math.min(1f, compressTicks / (float) tier.chargeTicks(PogoConfig.get().chargeTicks)) : 0f;
+    }
+
+    /** Launch speed of the last bounce. */
+    public static double lastLaunchPower() {
+        return lastPower;
     }
 
     public static boolean isCompressing() {
