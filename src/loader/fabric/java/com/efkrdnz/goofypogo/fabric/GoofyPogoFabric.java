@@ -2,6 +2,7 @@ package com.efkrdnz.goofypogo.fabric;
 
 import com.efkrdnz.goofypogo.Compat;
 import com.efkrdnz.goofypogo.GoofyPogo;
+import com.efkrdnz.goofypogo.PogoTier;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.core.Registry;
@@ -12,7 +13,9 @@ public class GoofyPogoFabric implements ModInitializer {
     @Override
     public void onInitialize() {
         GoofyPogo.init();
-        Registry.register(BuiltInRegistries.ITEM, Compat.pogoKey(), GoofyPogo.createItem());
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(GoofyPogo.pogoStick()));
+        for (PogoTier tier : PogoTier.values()) Registry.register(BuiltInRegistries.ITEM, Compat.pogoKey(tier), GoofyPogo.createItem(tier));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
+            for (PogoTier tier : PogoTier.values()) entries.accept(GoofyPogo.pogoStick(tier));
+        });
     }
 }

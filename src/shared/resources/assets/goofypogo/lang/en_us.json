@@ -1,6 +1,8 @@
 {
-  "item.goofypogo.pogo_stick": "Pogo Stick",
-  "item.goofypogo.pogo_stick.desc": "Hold to ride. W/S lean, A/D turn, hold Space to charge (release or wait 3s), Ctrl for a careful hop, right click to honk.",
+  "item.goofypogo.copper_pogo_stick": "Copper Pogo Stick",
+  "item.goofypogo.pogo_stick": "Iron Pogo Stick",
+  "item.goofypogo.golden_pogo_stick": "Golden Pogo Stick",
+  "item.goofypogo.diamond_pogo_stick": "Diamond Pogo Stick",
   "subtitles.goofypogo.boing": "Pogo boings",
   "subtitles.goofypogo.boing_big": "Pogo BOINGS",
   "subtitles.goofypogo.bonk": "Bonk",
@@ -9,5 +11,7 @@
   "subtitles.goofypogo.squeak": "Something gets stomped",
   "subtitles.goofypogo.honk": "Pogo honks",
   "subtitles.goofypogo.wheee": "Wheee!",
-  "subtitles.goofypogo.creak": "Pogo spring creaks"
+  "subtitles.goofypogo.creak": "Pogo spring creaks",
+  "tooltip.goofypogo.power": "Jump power: %s%%",
+  "tooltip.goofypogo.charge": "Full charge: %ss"
 }

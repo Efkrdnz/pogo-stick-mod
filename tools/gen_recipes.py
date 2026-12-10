@@ -1,0 +1,47 @@
+"""Writes the crafting recipe of every pogo stick tier for each Minecraft version, and the 1.21.11 item
+definitions. Tiers must match PogoTier.java.
+
+    python3 tools/gen_recipes.py
+
+Recipe (M = material):   M M M     handlebar
+                         T S T     string and a slime ball spring
+                           M       foot
+"""
+import json
+import os
+
+SRC = os.path.join(os.path.dirname(__file__), "..", "src")
+TIERS = {
+    "copper_pogo_stick": "minecraft:copper_ingot",
+    "pogo_stick": "minecraft:iron_ingot",
+    "golden_pogo_stick": "minecraft:gold_ingot",
+    "diamond_pogo_stick": "minecraft:diamond",
+}
+PATTERN = ["MMM", "TST", " M "]
+
+
+def write(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+
+
+def main():
+    for item, material in TIERS.items():
+        base = {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": PATTERN}
+        old_keys = {"M": {"item": material}, "T": {"item": "minecraft:string"}, "S": {"item": "minecraft:slime_ball"}}
+        write(os.path.join(SRC, "mc/1.20.1/resources/data/goofypogo/recipes", item + ".json"),
+              {**base, "key": old_keys, "result": {"item": "goofypogo:" + item}})
+        write(os.path.join(SRC, "mc/1.21.x/resources/data/goofypogo/recipe", item + ".json"),
+              {**base, "key": old_keys, "result": {"id": "goofypogo:" + item, "count": 1}})
+        write(os.path.join(SRC, "mc/1.21.11/resources/data/goofypogo/recipe", item + ".json"),
+              {**base, "key": {"M": material, "T": "minecraft:string", "S": "minecraft:slime_ball"},
+               "result": {"id": "goofypogo:" + item, "count": 1}})
+        write(os.path.join(SRC, "mc/1.21.11/resources/assets/goofypogo/items", item + ".json"),
+              {"model": {"type": "minecraft:model", "model": "goofypogo:item/" + item}})
+    print("wrote recipes for", len(TIERS), "tiers")
+
+
+if __name__ == "__main__":
+    main()

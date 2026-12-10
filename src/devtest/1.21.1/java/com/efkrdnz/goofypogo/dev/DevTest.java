@@ -1,6 +1,7 @@
 package com.efkrdnz.goofypogo.dev;
 
 import com.efkrdnz.goofypogo.GoofyPogo;
+import com.efkrdnz.goofypogo.PogoTier;
 import com.efkrdnz.goofypogo.client.PogoHud;
 import com.efkrdnz.goofypogo.client.PogoPhysics;
 import com.efkrdnz.goofypogo.PogoHooks;
@@ -103,6 +104,9 @@ public final class DevTest {
         if (t == 40) onServer(mc, (server, sp) -> {
             sp.getInventory().selected = 0;
             sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick()));
+            sp.getInventory().setItem(1, new ItemStack(GoofyPogo.pogoStick(PogoTier.COPPER)));
+            sp.getInventory().setItem(2, new ItemStack(GoofyPogo.pogoStick(PogoTier.GOLD)));
+            sp.getInventory().setItem(3, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND)));
             server.overworld().setDayTime(6000);
             sp.setYRot(0);
             sp.setXRot(10);
@@ -127,7 +131,8 @@ public final class DevTest {
         left.setDown((s >= 150 && s < 154) || (s >= 600 && s < 604) || (zig && vxNow < -0.01)); // A
         jump.setDown((s >= 170 && s < 200)                           // short charge, manual release
                 || (s >= 228 && s < 320)                             // hold past 3 s: auto release
-                || (s >= 330 && s < 346 && !compressing));           // let go the instant it squashes: PERFECT
+                || (s >= 330 && s < 346 && !compressing)
+                || (s >= 775 && s < 850));                           // golden stick: full charge comes sooner           // let go the instant it squashes: PERFECT
         sprint.setDown(s >= 360 && s < 400);                         // careful Ctrl hops
         if (s == 380) onServer(mc, (server, sp) -> {
             ServerLevel level = server.overworld();
@@ -149,6 +154,8 @@ public final class DevTest {
             }
             sp.teleportTo(base.getX() + 0.5, -60, base.getZ() + 0.5);
         });
+        if (s == 765) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.GOLD))));
+        if (s == 860) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND))));
         if (s == 625) mc.player.setDeltaMovement(0.35, 0.6, 0); // shove toward the +x wall
         if (s == 250 || s == 590) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (s == 300 || s == 750) mc.options.setCameraType(CameraType.FIRST_PERSON);
@@ -160,7 +167,7 @@ public final class DevTest {
         String popup = PogoHud.takePopup();
         log.printf(Locale.ROOT, "%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%b,%s,%s%n", s, p.getX(), p.getY(), p.getZ(), v.x, v.y, v.z,
                 p.onGround(), PogoPhysics.debugState() + viewTilt(p.getYRot()), popup == null ? "" : popup);
-        if (s == 760) {
+        if (s == 900) {
             log.close();
             mc.stop();
         }

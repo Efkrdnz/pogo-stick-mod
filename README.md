@@ -59,13 +59,29 @@ While you're charging, the stick still wobbles: keep it balanced, or you'll tip 
 - **Charge bar** (left of the hotbar) flashes when it is full.
 - **Combo** and **peak height** for the current hop.
 
-### Recipe
+### Sticks and recipe
+
+Like tools, the stick comes in four materials. Better material, bigger jumps. Gold jumps like iron but its
+spring charges much faster, the way gold tools mine faster. The tooltip shows each stick's numbers.
+
+| Stick | Jump power | Full charge |
+|-------|-----------:|------------:|
+| Copper | 80% | 3.0 s |
+| Iron | 100% | 3.0 s |
+| Golden | 100% | 1.7 s |
+| Diamond | 130% | 2.4 s |
+
+Jump power scales the normal bounce, the charged jump and wall jumps.
 
 ```
-I I I      I = iron ingot
-  S        S = slime ball
-  I
+M M M      M = the material (copper ingot, iron ingot, gold ingot or diamond)
+T S T      T = string, S = slime ball
+  M
 ```
+
+The iron stick keeps the original `goofypogo:pogo_stick` id, so sticks in existing worlds become iron ones.
+The others are `copper_pogo_stick`, `golden_pogo_stick` and `diamond_pogo_stick`. Tier numbers live in
+`PogoTier.java`; `tools/gen_model.py` and `tools/gen_recipes.py` generate the models, textures and recipes.
 
 ## Config
 
@@ -112,7 +128,7 @@ tools/playtest.sh 1.21.1-neoforge
 
 This launches the real game client in a virtual display (needs `xvfb-run`). It creates a flat world, puts the
 stick in your hand and presses keys on a script: idle bounces, a lean in each direction (checked against the view), a short charge, a full 3-second
-auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, a long lean to the limit, a bump into a wall (no jump without bending) and a zigzag wall-jump climb up a 3-wide chimney. Every tick goes to
+auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, a long lean to the limit, a bump into a wall (no jump without bending) and a zigzag wall-jump climb up a 3-wide chimney, a charge with the golden stick (full in 1.7 s) and diamond bounces. Every tick goes to
 `targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
 is only compiled with `-Pdevtest` and is never in a release jar.
 

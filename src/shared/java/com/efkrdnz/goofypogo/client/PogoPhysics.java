@@ -3,6 +3,7 @@ package com.efkrdnz.goofypogo.client;
 import com.efkrdnz.goofypogo.GoofyPogo;
 import com.efkrdnz.goofypogo.PogoConfig;
 import com.efkrdnz.goofypogo.PogoSounds;
+import com.efkrdnz.goofypogo.PogoTier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
@@ -44,6 +45,8 @@ public final class PogoPhysics {
     // fully charged and lets go by itself.
     static boolean compressing;
     static int wallCooldown;
+    // The stick in hand this tick. Its material scales jump power and charge speed.
+    static PogoTier tier = PogoTier.IRON;
     // The last wall you bumped (normal pointing away from it) and how many ticks you can still kick off it.
     static double wallNX, wallNZ;
     static int wallGrace;
@@ -79,6 +82,7 @@ public final class PogoPhysics {
             if (active) reset();
             return;
         }
+        tier = GoofyPogo.heldTier(p);
         if (!active) {
             active = true;
             lastVel = p.getDeltaMovement();
@@ -177,7 +181,7 @@ public final class PogoPhysics {
             play(p, PogoSounds.CREAK, 0.7f, 0.7f);
             return;
         }
-        double power = dampen ? c.dampenedBounce : Math.max(c.baseBounce, impact * c.restitution);
+        double power = dampen ? c.dampenedBounce : Math.max(c.baseBounce * tier.power, impact * c.restitution);
         launch(p, c, power, dampen ? 0.45 : c.momentumKeep, lastVel, false, true);
     }
 
@@ -187,13 +191,13 @@ public final class PogoPhysics {
         p.setDeltaMovement(0, Math.min(-0.08, p.getDeltaMovement().y), 0);
         float frac = chargeFraction();
         if (compressTicks % 10 == 0 && frac < 1f) play(p, PogoSounds.CREAK, 0.5f + frac * 0.4f, 0.7f + frac * 0.9f);
-        if (jumpDown && compressTicks < c.chargeTicks && ground) return;
+        if (jumpDown && compressTicks < tier.chargeTicks(c.chargeTicks) && ground) return;
 
         compressing = false;
         boolean perfect = compressTicks <= c.perfectWindow && storedImpact > 0.25 && ground;
-        double power = c.baseBounce + (c.maxChargedBounce - c.baseBounce) * frac;
-        if (perfect) power = Math.max(power, Math.max(c.baseBounce, storedImpact * c.restitution)) * c.perfectMultiplier;
-        boolean full = compressTicks >= c.chargeTicks;
+        double power = (c.baseBounce + (c.maxChargedBounce - c.baseBounce) * frac) * tier.power;
+        if (perfect) power = Math.max(power, Math.max(c.baseBounce * tier.power, storedImpact * c.restitution)) * c.perfectMultiplier;
+        boolean full = compressTicks >= tier.chargeTicks(c.chargeTicks);
         launch(p, c, power, c.momentumKeep, storedVel, perfect, true);
         if (full) PogoHud.popup(pick("MAXIMUM BOING", "SPRING GO BRRR", "LIFTOFF", "YEET"), 0xFFFF55FF);
         compressTicks = 0;
@@ -293,9 +297,9 @@ public final class PogoPhysics {
 
         wallGrace = 0;
         wallCooldown = 4;
-        double vx = vel.x + nx * c.wallJumpOut;
-        double vz = vel.z + nz * c.wallJumpOut;
-        p.setDeltaMovement(vx, Math.max(vel.y, c.wallJumpUp), vz);
+        double vx = vel.x + nx * c.wallJumpOut * tier.power;
+        double vz = vel.z + nz * c.wallJumpOut * tier.power;
+        p.setDeltaMovement(vx, Math.max(vel.y, c.wallJumpUp * tier.power), vz);
         // The kick takes some of the lean out, so you can swing it the other way for the next wall.
         tiltX *= 0.3;
         tiltZ *= 0.3;
@@ -318,7 +322,7 @@ public final class PogoPhysics {
         List<Entity> hits = p.level().getEntities(p, feet,
                 e -> e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e.getBoundingBox().maxY <= bb.minY + 0.6);
         if (hits.isEmpty()) return;
-        launch(p, c, Math.max(c.baseBounce * 1.35, -vel.y * c.restitution), c.momentumKeep, vel, false, false);
+        launch(p, c, Math.max(c.baseBounce * tier.power * 1.35, -vel.y * c.restitution), c.momentumKeep, vel, false, false);
         play(p, PogoSounds.SQUEAK, 1.0f, 0.8f + RANDOM.nextFloat() * 0.5f);
         PogoHud.popup(pick("STOMP!", "GOOMBA'D", "sorry!!", "SQUISH", "boing on a " + hits.get(0).getType().getDescription().getString()), 0xFFFF8800);
     }
@@ -376,7 +380,7 @@ public final class PogoPhysics {
 
     /** How squashed the spring is, 0 to 1. */
     public static float chargeFraction() {
-        return compressing ? Math.min(1f, compressTicks / (float) Math.max(1, PogoConfig.get().chargeTicks)) : 0f;
+        return compressing ? Math.min(1f, compressTicks / (float) tier.chargeTicks(PogoConfig.get().chargeTicks)) : 0f;
     }
 
     public static boolean isCompressing() {

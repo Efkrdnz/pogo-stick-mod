@@ -2,6 +2,7 @@ package com.efkrdnz.goofypogo.forge;
 
 import com.efkrdnz.goofypogo.Compat;
 import com.efkrdnz.goofypogo.GoofyPogo;
+import com.efkrdnz.goofypogo.PogoTier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraftforge.api.distmarker.Dist;
@@ -18,9 +19,13 @@ public class GoofyPogoForge {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         GoofyPogo.init();
         modBus.addListener((RegisterEvent event) ->
-                event.register(Registries.ITEM, helper -> helper.register(Compat.pogoKey().location(), GoofyPogo.createItem())));
+                event.register(Registries.ITEM, helper -> {
+                    for (PogoTier tier : PogoTier.values()) helper.register(Compat.pogoKey(tier).location(), GoofyPogo.createItem(tier));
+                }));
         modBus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(GoofyPogo.pogoStick());
+            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                for (PogoTier tier : PogoTier.values()) event.accept(GoofyPogo.pogoStick(tier));
+            }
         });
         if (FMLEnvironment.dist == Dist.CLIENT) ForgeClient.init();
     }

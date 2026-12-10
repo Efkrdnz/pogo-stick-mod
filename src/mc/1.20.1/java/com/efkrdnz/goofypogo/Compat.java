@@ -16,12 +16,12 @@ public final class Compat {
         return new ResourceLocation(GoofyPogo.MOD_ID, path);
     }
 
-    public static ResourceKey<Item> pogoKey() {
-        return ResourceKey.create(Registries.ITEM, id(GoofyPogo.ITEM_NAME));
+    public static ResourceKey<Item> pogoKey(PogoTier tier) {
+        return ResourceKey.create(Registries.ITEM, id(tier.itemName));
     }
 
-    public static Item createPogoStick() {
-        return new PogoStickItem(new Item.Properties().stacksTo(1));
+    public static Item createPogoStick(PogoTier tier) {
+        return new PogoStickItem(tier, new Item.Properties().stacksTo(1));
     }
 
     public static SoundEvent sound(String name) {
