@@ -80,9 +80,10 @@ public final class DevTest {
         // Script (ticks after setup)
         KeyMapping left = mc.options.keyLeft;
         boolean compressing = PogoPhysics.isCompressing();
-        up.setDown((s >= 80 && s < 86) || (s >= 420 && s < 470) || (s >= 540 && s < 556)); // lean; over-lean bail; into wall
-        right.setDown(s >= 130 && s < 148);                          // turn right 90 degrees
-        left.setDown(s >= 600 && s < 618);                           // turn back left in third person
+        up.setDown((s >= 80 && s < 84) || (s >= 420 && s < 470) || (s >= 540 && s < 546)); // W; over-lean bail; into wall
+        mc.options.keyDown.setDown(s >= 100 && s < 104);             // S
+        right.setDown(s >= 130 && s < 134);                          // D
+        left.setDown((s >= 150 && s < 154) || (s >= 600 && s < 604)); // A (second one in third person)
         jump.setDown((s >= 170 && s < 200)                           // short charge, manual release
                 || (s >= 228 && s < 320)                             // hold past 3 s: auto release
                 || (s >= 330 && s < 346 && !compressing));           // let go the instant it squashes: PERFECT
@@ -101,17 +102,22 @@ public final class DevTest {
         if (s == 250 || s == 590) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
         if (s == 300 || s == 640) mc.options.setCameraType(CameraType.FIRST_PERSON);
 
-        if (s == 30 || s == 140 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 610) shot(mc, "s" + s);
+        if (s == 30 || s == 86 || s == 106 || s == 136 || s == 156 || s == 190 || s == 265 || s == 285 || s == 440 || s == 458 || s == 466 || s == 560 || s == 607) shot(mc, "s" + s);
 
         var p = mc.player;
         var v = p.getDeltaMovement();
         String popup = PogoHud.takePopup();
         log.printf(Locale.ROOT, "%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%b,%s,%s%n", s, p.getX(), p.getY(), p.getZ(), v.x, v.y, v.z,
-                p.onGround(), PogoPhysics.debugState(), popup == null ? "" : popup);
+                p.onGround(), PogoPhysics.debugState() + viewTilt(p.getYRot()), popup == null ? "" : popup);
         if (s == 700) {
             log.close();
             mc.stop();
         }
+    }
+
+    private static String viewTilt(float yaw) {
+        double[] t = PogoPhysics.viewTilt(1f, yaw);
+        return String.format(Locale.ROOT, " right=%.2f fwd=%.2f", t[0], t[1]);
     }
 
     private interface ServerTask {

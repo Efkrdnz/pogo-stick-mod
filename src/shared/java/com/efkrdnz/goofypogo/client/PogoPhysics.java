@@ -89,37 +89,37 @@ public final class PogoPhysics {
         boolean canControl = mc.screen == null && crashLock == 0;
         boolean ground = p.onGround();
 
-        // ---- input: W/S lean, A/D turn ----
-        double fwd = 0, turn = 0;
+        // ---- input: W forward, S back, A left, D right (relative to where you look) ----
+        double fwd = 0, side = 0;
         if (canControl) {
             if (o.keyUp.isDown()) fwd++;
             if (o.keyDown.isDown()) fwd--;
-            if (o.keyLeft.isDown()) turn--;
-            if (o.keyRight.isDown()) turn++;
+            if (o.keyLeft.isDown()) side++;
+            if (o.keyRight.isDown()) side--;
         }
-        if (dizzy > 0) {
-            dizzy--;
-            fwd = -fwd;
-            turn = -turn;
-        }
+        if (dizzy > 0) dizzy--;
         boolean jumpDown = canControl && o.keyJump.isDown();
         boolean dampen = canControl && o.keySprint.isDown();
 
-        if (turn != 0) turn(p, c, turn * c.turnSpeed, ground && !compressing);
+        double yaw = Math.toRadians(p.getYRot());
+        double fx = -Math.sin(yaw), fz = Math.cos(yaw);   // forward
+        double lx = Math.cos(yaw), lz = Math.sin(yaw);    // left
+        double ix = fwd * fx + side * lx;
+        double iz = fwd * fz + side * lz;
+        double inputLen = Math.hypot(ix, iz);
+        if (inputLen > 1) {
+            ix /= inputLen;
+            iz /= inputLen;
+        }
 
         // ---- the wobbly stick ----
-        double yaw = Math.toRadians(p.getYRot());
-        double fx = -Math.sin(yaw), fz = Math.cos(yaw);   // facing
-        double lx = Math.cos(yaw), lz = Math.sin(yaw);    // left
-        double forwardTilt = tiltX * fx + tiltZ * fz;
-        double sideTilt = tiltX * lx + tiltZ * lz;
         // Planted on a squashed spring, the stick still wobbles, but slower.
         double topple = compressing ? c.topple * 0.5 : c.topple;
-        tiltVX += fx * fwd * c.leanAcceleration + tiltX * topple - lx * sideTilt * c.sideBalance;
-        tiltVZ += fz * fwd * c.leanAcceleration + tiltZ * topple - lz * sideTilt * c.sideBalance;
-        if (fwd == 0) {
-            tiltVX -= fx * forwardTilt * c.autoBalance;
-            tiltVZ -= fz * forwardTilt * c.autoBalance;
+        tiltVX += ix * c.leanAcceleration + tiltX * topple;
+        tiltVZ += iz * c.leanAcceleration + tiltZ * topple;
+        if (inputLen < 0.01) {
+            tiltVX -= tiltX * c.autoBalance;
+            tiltVZ -= tiltZ * c.autoBalance;
         }
         tiltVX *= c.leanDamping;
         tiltVZ *= c.leanDamping;
@@ -147,40 +147,13 @@ public final class PogoPhysics {
             if (crashLock == 0) {
                 // Undo vanilla's air drag (x0.91 per tick) so momentum carries from bounce to bounce.
                 double undrag = c.airMomentum / 0.91;
-                vel = new Vec3(vel.x * undrag + fx * fwd * c.airControl, vel.y, vel.z * undrag + fz * fwd * c.airControl);
+                vel = new Vec3(vel.x * undrag + ix * c.airControl, vel.y, vel.z * undrag + iz * c.airControl);
                 vel = ricochet(p, c, vel);
                 p.setDeltaMovement(vel);
                 if (vel.y < -0.15) stompCheck(p, c, vel);
             }
         }
         lastVel = p.getDeltaMovement();
-    }
-
-    /**
-     * A/D spin you (and the stick with you). In the air, turning also bends your flight path.
-     */
-    private static void turn(LocalPlayer p, PogoConfig c, double degrees, boolean onGround) {
-        double oldYaw = Math.toRadians(p.getYRot());
-        p.setYRot(p.getYRot() + (float) degrees);
-        double a = Math.toRadians(degrees);
-        // The stick turns with you, so a forward lean stays a forward lean.
-        double[] t = rotate(tiltX, tiltZ, a);
-        tiltX = t[0];
-        tiltZ = t[1];
-        t = rotate(tiltVX, tiltVZ, a);
-        tiltVX = t[0];
-        tiltVZ = t[1];
-        if (!onGround && !compressing) {
-            Vec3 v = p.getDeltaMovement();
-            double[] h = rotate(v.x, v.z, a * c.airSteer);
-            p.setDeltaMovement(h[0], v.y, h[1]);
-        }
-    }
-
-    /** Rotates a horizontal vector the same way a change of yaw rotates the view. */
-    private static double[] rotate(double x, double z, double radians) {
-        double cos = Math.cos(radians), sin = Math.sin(radians);
-        return new double[] {x * cos - z * sin, x * sin + z * cos};
     }
 
     /** Touchdown: crash if leaning too far, squash the spring if Space is held, otherwise bounce. */

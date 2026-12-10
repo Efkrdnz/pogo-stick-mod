@@ -17,7 +17,7 @@ public final class PogoConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static PogoConfig instance = new PogoConfig();
     /** Bump when defaults change in a way old config files should not override. */
-    private static final int CURRENT_VERSION = 2;
+    private static final int CURRENT_VERSION = 3;
 
     /** Config format version. Files from an older version are backed up and replaced with the new defaults. */
     public int configVersion = CURRENT_VERSION;
@@ -41,20 +41,14 @@ public final class PogoConfig {
     public double maxBounce = 2.4;
 
     // --- Leaning ---
-    /** How fast A and D turn you, in degrees per tick. */
-    public double turnSpeed = 5.0;
-    /** Share of an airborne turn that also turns your flight direction. */
-    public double airSteer = 0.7;
-    /** Self-centering of sideways wobble (you cannot lean sideways, only turn). */
-    public double sideBalance = 0.03;
-    /** How fast W and S tip the stick forward and back. */
-    public double leanAcceleration = 0.0065;
+    /** How fast W/A/S/D tip the stick forward, left, back and right. */
+    public double leanAcceleration = 0.02;
     /** Inverted-pendulum wobble: how strongly a tilted stick wants to keep tipping over. */
-    public double topple = 0.010;
+    public double topple = 0.012;
     /** Angular damping per tick (1.0 = none). */
-    public double leanDamping = 0.86;
-    /** Forward/back self-righting when you let go of W and S. */
-    public double autoBalance = 0.018;
+    public double leanDamping = 0.80;
+    /** Self-righting when you let go of every lean key. */
+    public double autoBalance = 0.04;
     /** Random "the stick has a mind of its own" kick applied on every bounce. */
     public double veer = 0.018;
     /** Landing tilted further than this (radians, about 57 degrees) and you bail. */
@@ -75,7 +69,7 @@ public final class PogoConfig {
     public double wallBounce = 0.75;
 
     // --- Goofiness ---
-    /** Ticks your controls stay mirrored after a bail. */
+    /** Ticks you stay dizzy (seeing stars) after a bail. Controls are never mirrored. */
     public int dizzyTicks = 50;
     /** How hard you get yeeted when you bail. */
     public double bailLaunch = 0.9;

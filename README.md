@@ -25,8 +25,7 @@ because the item must exist on both sides.
 | Input | What it does |
 |-------|--------------|
 | Hold the Pogo Stick (either hand) | You are now on the pogo. Landing bounces you automatically. |
-| **W / S** | Tip the stick forward / back. It behaves like an inverted pendulum and keeps tipping the way it leans, so you have to catch it. |
-| **A / D** | Turn left / right. The stick turns with you, and turning in mid-air bends your flight path. |
+| **W A S D** | Bend forward, left, back, right (relative to where you look). The stick is an inverted pendulum: it keeps tipping the way it leans, so you have to catch it. Leaning also steers you a little in mid-air. |
 | **Space** (hold) | Squash the spring. You stay planted while it charges. **Release** to launch, or keep holding and it lets go by itself after **3 seconds** at full power. The longer the charge, the bigger the jump. |
 | **Space** (land holding it, release instantly) | **PERFECT!** You keep your landing energy and get x1.3 on top. |
 | **Ctrl** (sprint key) | Careful "slow jump": small hops for precise footing, and most of your momentum is absorbed. |
@@ -39,7 +38,7 @@ While you're charging, the stick still wobbles: keep it balanced, or you'll tip 
 ### The goofy parts
 
 - **Bailing.** Land tilted past ~57° and you faceplant. You get yeeted, the camera does a full barrel roll,
-  cartoon birdies tweet, and your controls are **mirrored for 2.5 seconds** while you are dizzy (`@_@`).
+  cartoon birdies tweet, and you see stars (`@_@`) for a moment.
 - **Camera tilt.** In first person the view rolls with the stick, so you *feel* yourself tipping over.
 - **Wall ricochet.** Hit a wall in mid-air and you bounce off it like a pinball, with a *pyoww*.
 - **Stomping.** Land on a mob or player and they get launched into the sky with a squeak and a "wheee".
@@ -108,7 +107,7 @@ tools/playtest.sh 1.21.1-neoforge
 ```
 
 This launches the real game client in a virtual display (needs `xvfb-run`). It creates a flat world, puts the
-stick in your hand and presses keys on a script: idle bounces, a lean, a turn, a short charge, a full 3-second
+stick in your hand and presses keys on a script: idle bounces, a lean in each direction (checked against the view), a short charge, a full 3-second
 auto-release, a quick-release PERFECT, Ctrl hops, a pig stomp, an over-lean bail and wall ricochets in a stone pen. Every tick goes to
 `targets/<target>/run/pogotest.csv` and screenshots go to `run/screenshots`. The harness in `src/devtest/<version>`
 is only compiled with `-Pdevtest` and is never in a release jar.
