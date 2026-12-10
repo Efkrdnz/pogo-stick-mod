@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -91,5 +92,43 @@ public final class GoofyPogo {
         if (player.isSpectator() || player.isPassenger() || player.getAbilities().flying) return false;
         if (player.isInWater() || player.isInLava() || player.onClimbable() || player.isFallFlying()) return false;
         return heldTier(player) != null;
+    }
+
+    /** The recipe serializer that makes a bouncy ball glow (glow ink sac) or stop glowing (paper). */
+    private static Object ballGlowSerializer;
+
+    @SuppressWarnings("unchecked")
+    public static <T> T ballGlowSerializer() {
+        if (ballGlowSerializer == null) ballGlowSerializer = Compat.createBallGlowSerializer();
+        return (T) ballGlowSerializer;
+    }
+
+    /**
+     * The glow recipe: one bouncy ball plus a glow ink sac makes it glow, one glowing ball plus paper makes it
+     * stop. Anything else in the grid, or the wrong state, gives nothing. The ball keeps its dye and name.
+     */
+    public static ItemStack ballGlowResult(List<ItemStack> grid) {
+        ItemStack ball = ItemStack.EMPTY;
+        int ink = 0, paper = 0;
+        for (ItemStack stack : grid) {
+            if (stack.isEmpty()) continue;
+            PogoTier tier = tierOf(stack);
+            if (tier != null && tier.ball && ball.isEmpty()) ball = stack;
+            else if (stack.is(Items.GLOW_INK_SAC)) ink++;
+            else if (stack.is(Items.PAPER)) paper++;
+            else return ItemStack.EMPTY;
+        }
+        if (ball.isEmpty() || ink + paper != 1) return ItemStack.EMPTY;
+        boolean glowing = Compat.isBallGlowing(ball);
+        if (ink == 1 && glowing || paper == 1 && !glowing) return ItemStack.EMPTY;
+        ItemStack result = ball.copy();
+        result.setCount(1);
+        Compat.setBallGlowing(result, ink == 1);
+        return result;
+    }
+
+    /** A ball named jeb_ cycles through the rainbow, like the sheep. */
+    public static boolean isJeb(ItemStack stack) {
+        return "jeb_".equals(stack.getHoverName().getString());
     }
 }

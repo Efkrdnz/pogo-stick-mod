@@ -14,6 +14,7 @@ public class GoofyPogoFabric implements ModInitializer {
     public void onInitialize() {
         GoofyPogo.init();
         for (PogoTier tier : PogoTier.values()) Registry.register(BuiltInRegistries.ITEM, Compat.pogoKey(tier), GoofyPogo.createItem(tier));
+        Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Compat.id("ball_glow"), GoofyPogo.ballGlowSerializer());
         ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
             for (PogoTier tier : PogoTier.values()) entries.accept(GoofyPogo.pogoStick(tier));
         });

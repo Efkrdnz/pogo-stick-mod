@@ -1,6 +1,6 @@
 package com.efkrdnz.goofypogo.mixin.client;
 
-import com.efkrdnz.goofypogo.Compat;
+import com.efkrdnz.goofypogo.client.PogoClient;
 import com.efkrdnz.goofypogo.GoofyPogo;
 import com.efkrdnz.goofypogo.PogoTier;
 import net.minecraft.client.color.block.BlockColors;
@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ItemColorsMixin {
     @Inject(method = "createDefault", at = @At("RETURN"))
     private static void goofypogo$tintBall(BlockColors blockColors, CallbackInfoReturnable<ItemColors> cir) {
-        cir.getReturnValue().register((stack, layer) -> layer == 0 ? 0xFF000000 | Compat.ballColor(stack) : -1,
+        cir.getReturnValue().register((stack, layer) -> layer == 0 ? 0xFF000000 | PogoClient.ballTint(stack) : -1,
                 GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL));
     }
 }

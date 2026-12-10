@@ -27,6 +27,8 @@ public class GoofyPogoNeoForge {
                 event.register(Registries.ITEM, helper -> {
                     for (PogoTier tier : PogoTier.values()) helper.register(Compat.pogoKey(tier), GoofyPogo.createItem(tier));
                 }));
+        modBus.addListener(RegisterEvent.class, event ->
+                event.register(Registries.RECIPE_SERIALIZER, helper -> helper.register(Compat.id("ball_glow"), GoofyPogo.ballGlowSerializer())));
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, event -> {
             if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
                 for (PogoTier tier : PogoTier.values()) event.accept(GoofyPogo.pogoStick(tier));

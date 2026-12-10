@@ -84,6 +84,9 @@ The ball is drawn in code as a smooth shaded sphere (`client/BallMesh` plus each
 blocky item model; in the inventory it's a round sprite.
 The ball is red until you dye it: put it in a crafting grid with any dyes, like leather armour. The
 sphere you ride and the inventory icon both take the colour.
+Craft the ball with a **glow ink sac** to make it glow: the sphere is drawn at full brightness, so it stands out in the
+dark, and the icon gets the enchantment shimmer. Craft a glowing ball with **paper** to turn the glow off again. Both
+keep the ball's dye and name. Rename the ball **jeb_** in an anvil and it cycles through the rainbow.
 
 ```
 M M M      M = the material (copper ingot, iron ingot, gold ingot or diamond)

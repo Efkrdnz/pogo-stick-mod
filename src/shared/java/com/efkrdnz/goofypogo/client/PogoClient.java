@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 /** Client entry point and the camera roll. */
 public final class PogoClient {
@@ -69,7 +70,7 @@ public final class PogoClient {
         }
         PogoTier tier = GoofyPogo.heldTier(player);
         return new float[] {(float) tx, (float) tz, squash, riderCharge(player), tier != null && tier.ball ? 1f : 0f,
-                Compat.ballColor(GoofyPogo.heldPogo(player))};
+                ballTint(GoofyPogo.heldPogo(player)), Compat.isBallGlowing(GoofyPogo.heldPogo(player)) ? 1f : 0f};
     }
 
     /** How far the rider floats: on the stick's pegs, or on top of the ball. */
@@ -140,6 +141,13 @@ public final class PogoClient {
         rightLeg.yRot = leftLeg.yRot = 0f;
         rightLeg.zRot = 1.05f;
         leftLeg.zRot = -1.05f;
+    }
+
+    /** The colour to draw a bouncy ball in right now: its dye, or a cycling rainbow if it is named jeb_. */
+    public static int ballTint(ItemStack stack) {
+        if (!GoofyPogo.isJeb(stack)) return Compat.ballColor(stack);
+        float hue = (System.currentTimeMillis() % 3000L) / 3000f;
+        return Mth.hsvToRgb(hue, 0.85f, 1f) & 0xFFFFFF;
     }
 
     /** True while this player rides the bouncy ball (its sphere is drawn by BallLayer). */

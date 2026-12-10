@@ -38,4 +38,19 @@ public final class Compat {
     public static int ballColor(ItemStack stack) {
         return stack.getItem() instanceof BouncyBallItem ball ? ball.getColor(stack) : GoofyPogo.BALL_RED;
     }
+
+    private static final String GLOW_TAG = "GoofyPogoGlow";
+
+    public static boolean isBallGlowing(ItemStack stack) {
+        return stack.getTag() != null && stack.getTag().getBoolean(GLOW_TAG);
+    }
+
+    public static void setBallGlowing(ItemStack stack, boolean glowing) {
+        if (glowing) stack.getOrCreateTag().putBoolean(GLOW_TAG, true);
+        else stack.removeTagKey(GLOW_TAG);
+    }
+
+    public static Object createBallGlowSerializer() {
+        return new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(BallGlowRecipe::new);
+    }
 }

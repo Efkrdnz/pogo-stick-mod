@@ -40,6 +40,12 @@ def main():
                "result": {"id": "goofypogo:" + item, "count": 1}})
         write(os.path.join(SRC, "mc/1.21.11/resources/assets/goofypogo/items", item + ".json"),
               {"model": {"type": "minecraft:model", "model": "goofypogo:item/" + item}})
+    # Bouncy ball + glow ink sac makes it glow; + paper undoes it (a custom recipe that keeps dye and name).
+    glow = {"type": "goofypogo:ball_glow", "category": "misc"}
+    write(os.path.join(SRC, "mc/1.20.1/resources/data/goofypogo/recipes/ball_glow.json"), glow)
+    write(os.path.join(SRC, "mc/1.21.x/resources/data/goofypogo/recipe/ball_glow.json"), glow)
+    write(os.path.join(SRC, "mc/1.21.11/resources/data/goofypogo/recipe/ball_glow.json"), glow)
+
     # The bouncy ball: a slime block wrapped in leather.
     pattern = [" L ", "LBL", " L "]
     old_keys = {"L": {"item": "minecraft:leather"}, "B": {"item": "minecraft:slime_block"}}

@@ -1,9 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "goofypogo:item/bouncy_ball",
-    "tints": [
-      {"type": "minecraft:dye", "default": -2089175}
-    ]
+    "model": "goofypogo:item/bouncy_ball"
   }
 }

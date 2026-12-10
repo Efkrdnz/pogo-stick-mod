@@ -198,8 +198,10 @@ public final class DevTest {
             KeyMapping.click(mc.options.keyAttack.getDefaultKey()); // toggle it back on
         }
         if (s == 906) mc.player.setXRot(10f);
-        if (s == 910) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, dyedBall()));
+        if (s == 910) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, partyBall(server)));
         if (s == 930) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+        if (s == 945 || s == 965 || s == 985) System.out.println("POGOTEST jeb tint s=" + s + " rgb="
+                + String.format("%06X", com.efkrdnz.goofypogo.client.PogoClient.ballTint(GoofyPogo.heldPogo(mc.player))));
         if (s == 860) onServer(mc, (server, sp) -> sp.getInventory().setItem(0, new ItemStack(GoofyPogo.pogoStick(PogoTier.DIAMOND))));
         if (s == 625) mc.player.setDeltaMovement(0.35, 0.6, 0); // shove toward the +x wall
         if (s == 250 || s == 590) mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
@@ -253,6 +255,29 @@ public final class DevTest {
         System.out.println("POGOTEST dye ball empty=" + stack.isEmpty()
                 + " color=" + String.format("%06X", com.efkrdnz.goofypogo.Compat.ballColor(stack))
                 + " undyed=" + String.format("%06X", com.efkrdnz.goofypogo.Compat.ballColor(new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)))));
+        return stack;
+    }
+    private static ItemStack craft(net.minecraft.server.MinecraftServer server, ItemStack a, ItemStack b) {
+        net.minecraft.world.inventory.TransientCraftingContainer grid = new net.minecraft.world.inventory.TransientCraftingContainer(
+                null, 2, 1, net.minecraft.core.NonNullList.of(ItemStack.EMPTY, a.copy(), b.copy()));
+        return server.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, server.overworld())
+                .map(r -> r.assemble(grid, server.registryAccess())).orElse(ItemStack.EMPTY);
+    }
+
+    /** The blue ball, made to glow through the real crafting recipe, named jeb_; also checks paper undoes the glow. */
+    private static ItemStack partyBall(net.minecraft.server.MinecraftServer server) {
+        ItemStack blue = dyedBall();
+        ItemStack glowing = craft(server, blue, new ItemStack(Items.GLOW_INK_SAC));
+        ItemStack plain = craft(server, glowing, new ItemStack(Items.PAPER));
+        ItemStack twice = craft(server, glowing, new ItemStack(Items.GLOW_INK_SAC));
+        System.out.println("POGOTEST glow crafted=" + !glowing.isEmpty()
+                + " glowing=" + com.efkrdnz.goofypogo.Compat.isBallGlowing(glowing)
+                + " keptDye=" + (com.efkrdnz.goofypogo.Compat.ballColor(glowing) == com.efkrdnz.goofypogo.Compat.ballColor(blue))
+                + " paperUndoes=" + (!plain.isEmpty() && !com.efkrdnz.goofypogo.Compat.isBallGlowing(plain))
+                + " noDoubleGlow=" + twice.isEmpty());
+        ItemStack stack = glowing.isEmpty() ? blue : glowing;
+        stack.setHoverName(net.minecraft.network.chat.Component.literal("jeb_"));
+        System.out.println("POGOTEST jeb=" + GoofyPogo.isJeb(stack));
         return stack;
     }
 }
