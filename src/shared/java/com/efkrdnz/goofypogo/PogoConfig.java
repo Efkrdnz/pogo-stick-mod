@@ -17,7 +17,7 @@ public final class PogoConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static PogoConfig instance = new PogoConfig();
     /** Bump when defaults change in a way old config files should not override. */
-    private static final int CURRENT_VERSION = 6;
+    private static final int CURRENT_VERSION = 7;
 
     /** Config format version. Files from an older version are backed up and replaced with the new defaults. */
     public int configVersion = CURRENT_VERSION;
@@ -42,11 +42,11 @@ public final class PogoConfig {
 
     // --- Leaning ---
     /** How fast W/A/S/D tip the stick forward, left, back and right. */
-    public double leanAcceleration = 0.045;
+    public double leanAcceleration = 0.1;
     /** Inverted-pendulum wobble: how strongly a tilted stick wants to keep tipping over. */
     public double topple = 0.012;
     /** Angular damping per tick (1.0 = none). */
-    public double leanDamping = 0.75;
+    public double leanDamping = 0.7;
     /** Self-righting when you let go of every lean key. */
     public double autoBalance = 0.08;
     /** Random "the stick has a mind of its own" kick applied on every bounce. */
@@ -64,7 +64,7 @@ public final class PogoConfig {
     /** Horizontal speed cap. */
     public double maxHorizontal = 1.6;
     /** Wall jump: hit a wall while leaning away from it by at least this much (radians) and you kick off it. */
-    public double wallJumpLean = 0.12;
+    public double wallJumpLean = 0.08;
     /** Upward speed of a wall jump. High enough to climb between two walls by zigzagging. */
     public double wallJumpUp = 0.95;
     /** Speed away from the wall on a wall jump. */

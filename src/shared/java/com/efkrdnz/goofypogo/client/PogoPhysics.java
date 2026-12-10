@@ -120,8 +120,10 @@ public final class PogoPhysics {
         // ---- the wobbly stick ----
         // Planted on a squashed spring, the stick still wobbles, but slower.
         double topple = compressing ? c.topple * 0.5 : c.topple;
-        tiltVX += ix * c.leanAcceleration + tiltX * topple;
-        tiltVZ += iz * c.leanAcceleration + tiltZ * topple;
+        // Pushing against the way the stick is leaning swings it back twice as hard, so you can flip fast.
+        double accel = c.leanAcceleration * (ix * tiltX + iz * tiltZ < 0 ? 2.0 : 1.0);
+        tiltVX += ix * accel + tiltX * topple;
+        tiltVZ += iz * accel + tiltZ * topple;
         if (inputLen < 0.01) {
             tiltVX -= tiltX * c.autoBalance;
             tiltVZ -= tiltZ * c.autoBalance;
@@ -295,10 +297,10 @@ public final class PogoPhysics {
         double vz = vel.z + nz * c.wallJumpOut;
         p.setDeltaMovement(vx, Math.max(vel.y, c.wallJumpUp), vz);
         // The kick takes some of the lean out, so you can swing it the other way for the next wall.
-        tiltX *= 0.5;
-        tiltZ *= 0.5;
-        tiltVX *= 0.3;
-        tiltVZ *= 0.3;
+        tiltX *= 0.3;
+        tiltZ *= 0.3;
+        tiltVX = 0;
+        tiltVZ = 0;
         launchY = Math.min(launchY, p.getY());
         combo++;
         bestCombo = Math.max(bestCombo, combo);
