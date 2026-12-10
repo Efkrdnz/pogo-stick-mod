@@ -37,8 +37,8 @@ public final class Compat {
         }
     }
 
-    /** The bouncy ball's colour: its dye, or green. */
+    /** The bouncy ball's colour: its dye, or red. */
     public static int ballColor(ItemStack stack) {
-        return DyedItemColor.getOrDefault(stack, GoofyPogo.BALL_GREEN) & 0xFFFFFF;
+        return DyedItemColor.getOrDefault(stack, GoofyPogo.BALL_RED) & 0xFFFFFF;
     }
 }

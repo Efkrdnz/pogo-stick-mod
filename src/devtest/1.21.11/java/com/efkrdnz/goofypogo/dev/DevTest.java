@@ -254,7 +254,7 @@ public final class DevTest {
         ItemStack stack = DyedItemColor.applyDyes(new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)), java.util.List.of((DyeItem) Items.BLUE_DYE));
         System.out.println("POGOTEST dye ball empty=" + stack.isEmpty()
                 + " color=" + String.format("%06X", com.efkrdnz.goofypogo.Compat.ballColor(stack))
-                + " green=" + String.format("%06X", com.efkrdnz.goofypogo.Compat.ballColor(new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)))));
+                + " undyed=" + String.format("%06X", com.efkrdnz.goofypogo.Compat.ballColor(new ItemStack(GoofyPogo.pogoStick(PogoTier.BOUNCY_BALL)))));
         return stack;
     }
 }

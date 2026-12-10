@@ -17,7 +17,7 @@ import org.slf4j.LoggerFactory;
 public final class GoofyPogo {
     public static final String MOD_ID = "goofypogo";
     /** The bouncy ball's colour until it is dyed. */
-    public static final int BALL_GREEN = 0x3DBE3D;
+    public static final int BALL_RED = 0xE01F29;
     public static final Logger LOG = LoggerFactory.getLogger("GoofyPogo");
 
     private static final Map<PogoTier, Item> STICKS = new EnumMap<>(PogoTier.class);

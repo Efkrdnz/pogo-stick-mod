@@ -34,8 +34,8 @@ public final class Compat {
         victim.hurt(attacker.damageSources().playerAttack(attacker), amount);
     }
 
-    /** The bouncy ball's colour: its dye, or green. */
+    /** The bouncy ball's colour: its dye, or red. */
     public static int ballColor(ItemStack stack) {
-        return stack.getItem() instanceof BouncyBallItem ball ? ball.getColor(stack) : GoofyPogo.BALL_GREEN;
+        return stack.getItem() instanceof BouncyBallItem ball ? ball.getColor(stack) : GoofyPogo.BALL_RED;
     }
 }
