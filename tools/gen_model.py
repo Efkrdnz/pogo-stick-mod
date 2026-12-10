@@ -115,67 +115,59 @@ def main(display=None):
 
 # ---------------------------------------------------------------- the bouncy ball
 
-# Its own 16x16 texture, in four 8x8 quarters.
-BALL_UV = {"plain": [0, 0, 8, 8], "stripe": [8, 0, 16, 8], "face": [0, 8, 8, 16], "dark": [8, 8, 16, 16]}
+# A big glossy red ball, 20 px across, that the rider straddles and hugs.
+BALL_R = 10.0
+BALL_UV = {"red": [0, 0, 4, 4], "light": [4, 0, 8, 4], "dark": [8, 0, 12, 4], "shine": [12, 0, 16, 4]}
 
-# Solved against PogoClient.poseRider's ball pose (right arm straight out, zRot = ballArm = 1.2):
-# the ball sits under the feet, its face looking forward. PogoClient.BALL_HEIGHT lifts the rider onto it.
+# Solved against PogoClient.poseBallRider (crouched forward; right arm xRot -0.8, zRot 0.4, pivot y 5.2):
+# ball centre at model (0, 17, -4.5), under the hips and between the legs. PogoClient.BALL_HEIGHT lifts
+# the rider so the ball's bottom touches the ground.
 BALL_DISPLAY = {
-    "thirdperson_righthand": {"rotation": [90, 0, -68.75], "translation": [-28.91, -2, 4.51], "scale": [1, 1, 1]},
-    "thirdperson_lefthand": {"rotation": [90, 0, -68.75], "translation": [-28.91, -2, 4.51], "scale": [1, 1, 1]},
-    "firstperson_righthand": {"rotation": [10, 160, 0], "translation": [-3, -9, -6], "scale": [0.6, 0.6, 0.6]},
-    "firstperson_lefthand": {"rotation": [10, 160, 0], "translation": [-3, -9, -6], "scale": [0.6, 0.6, 0.6]},
-    "gui": {"rotation": [20, 160, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]},
+    "thirdperson_righthand": {"rotation": [44.16, 0, -22.92], "translation": [-10.2, -5.26, 0.56], "scale": [1, 1, 1]},
+    "thirdperson_lefthand": {"rotation": [44.16, 0, -22.92], "translation": [-10.2, -5.26, 0.56], "scale": [1, 1, 1]},
+    "firstperson_righthand": {"rotation": [0, 0, 0], "translation": [-8, -12, -4], "scale": [1, 1, 1]},
+    "firstperson_lefthand": {"rotation": [0, 0, 0], "translation": [-8, -12, -4], "scale": [1, 1, 1]},
+    "gui": {"rotation": [25, 45, 0], "translation": [0, 0, 0], "scale": [0.78, 0.78, 0.78]},
     "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
-    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [0.9, 0.9, 0.9]},
-    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 0], "scale": [1.2, 1.2, 1.2]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.78, 0.78, 0.78]},
+    "head": {"rotation": [0, 0, 0], "translation": [0, 13, 0], "scale": [1.2, 1.2, 1.2]},
 }
 
 
-def ball_box(frm, to, faces, name):
-    return {"name": name, "from": frm, "to": to,
-            "faces": {f: {"uv": BALL_UV[t], "texture": "#ball"} for f, t in faces.items()}}
+def ball_box(frm, to, name, up="red", down="dark", side="red"):
+    faces = {f: {"uv": BALL_UV[side], "texture": "#ball"} for f in ("north", "south", "east", "west")}
+    faces["up"] = {"uv": BALL_UV[up], "texture": "#ball"}
+    faces["down"] = {"uv": BALL_UV[down], "texture": "#ball"}
+    return {"name": name, "from": [round(v, 2) for v in frm], "to": [round(v, 2) for v in to], "faces": faces}
 
 
 def ball_elements():
-    side = {f: "plain" for f in ("north", "south", "east", "west")}
-    return [
-        # A rounded blob: three slabs crossing in the middle plus a core.
-        ball_box([2, 4, 4], [14, 12, 12], {**side, "east": "stripe", "west": "stripe", "up": "plain", "down": "dark"}, "wide"),
-        ball_box([4, 2, 4], [12, 14, 12], {**side, "up": "plain", "down": "dark"}, "tall"),
-        ball_box([4, 4, 2], [12, 12, 14], {**side, "north": "face", "south": "stripe", "up": "plain", "down": "dark"}, "deep"),
-        ball_box([3, 3, 3], [13, 13, 13], {**side, "up": "plain", "down": "dark"}, "core"),
-    ]
+    """A sphere out of 1 px slices; each slice is a plus shape with a square core, so it reads as round."""
+    import math
+    c, r, e = 8.0, BALL_R, []
+    y = -r
+    step = 1.0
+    while y < r - 1e-6:
+        mid = y + step / 2
+        half = math.sqrt(max(0.0, r * r - mid * mid))
+        core = half * 0.72
+        y0, y1 = c + y, c + min(y + step, r)
+        e.append(ball_box([c - half, y0, c - core], [c + half, y1, c + core], "slice_x"))
+        e.append(ball_box([c - core, y0, c - half], [c + core, y1, c + half], "slice_z"))
+        e.append(ball_box([c - half * 0.9, y0, c - half * 0.9], [c + half * 0.9, y1, c + half * 0.9], "slice_core"))
+        y += step
+    # A glossy highlight on the upper front-left.
+    e.append(ball_box([c - 6.2, c + 4.5, c - 6.8], [c - 3.2, c + 6.5, c - 5.4], "shine", up="shine", down="shine", side="shine"))
+    return e
 
 
 def ball_texture():
-    red, red_dark, shine, yellow = (235, 60, 70), (170, 30, 45), (255, 140, 140), (255, 215, 70)
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
-
-    def fill(x0, y0, colour, stripe=False):
-        for x in range(8):
-            for y in range(8):
-                c = colour
-                if stripe and y in (3, 4):
-                    c = yellow
-                shade = 1.0 if (x + y) % 3 else 0.93
-                img.putpixel((x0 + x, y0 + y), tuple(int(v * shade) for v in c) + (255,))
-
-    fill(0, 0, red)
-    img.putpixel((1, 1), shine + (255,))
-    img.putpixel((2, 1), shine + (255,))
-    img.putpixel((1, 2), shine + (255,))
-    fill(8, 0, red, stripe=True)
-    fill(0, 8, red)
-    fill(8, 8, red_dark)
-    # The face: big googly eyes and a dopey grin.
-    for x, y in ((1, 9), (2, 9), (1, 10), (2, 10), (5, 9), (6, 9), (5, 10), (6, 10)):
-        img.putpixel((x, y), (255, 255, 255, 255))
-    img.putpixel((2, 10), (20, 20, 20, 255))
-    img.putpixel((5, 10), (20, 20, 20, 255))
-    for x, y in ((1, 12), (2, 13), (3, 13), (4, 13), (5, 13), (6, 12)):
-        img.putpixel((x, y), (40, 10, 15, 255))
-    img.putpixel((4, 14), (255, 120, 150, 255))  # tongue
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    swatches = {0: (222, 34, 44), 4: (246, 70, 80), 8: (150, 16, 28), 12: (255, 225, 230)}
+    for x0, colour in swatches.items():
+        for x in range(4):
+            for y in range(4):
+                img.putpixel((x0 + x, y), colour + (255,))
     return img
 
 
@@ -191,7 +183,7 @@ def ball():
     with open(os.path.join(ROOT, "models", "item", "bouncy_ball.json"), "w") as f:
         json.dump(model, f, indent=1)
     ball_texture().save(os.path.join(ROOT, "textures", "item", "bouncy_ball.png"))
-    print("wrote the bouncy ball")
+    print("wrote the bouncy ball with", len(model["elements"]), "elements")
 
 
 if __name__ == "__main__":

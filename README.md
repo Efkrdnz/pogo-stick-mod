@@ -77,8 +77,8 @@ spring charges much faster, the way gold tools mine faster. The tooltip shows ea
 
 Jump power scales the normal bounce, the charged jump and wall jumps.
 
-The **Bouncy Ball** is the odd one out: you stand on top of a big grinning rubber ball, one arm stuck out and
-the other flailing. It bounces higher than any stick and loses less height per bounce, but charging barely
+The **Bouncy Ball** is the odd one out: a big glossy red ball you straddle and hug, leaning over it with your
+arms around it and your legs wrapped round its sides. It bounces higher than any stick and loses less height per bounce, but charging barely
 helps, so it's for bouncing around, not for big charged jumps. Right click squeaks instead of honking.
 
 ```

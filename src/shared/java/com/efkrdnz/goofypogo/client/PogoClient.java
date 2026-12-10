@@ -71,7 +71,7 @@ public final class PogoClient {
     }
 
     /** How far the rider floats: on the stick's pegs, or on top of the ball. */
-    public static final float RIDE_HEIGHT = 0.19f, BALL_HEIGHT = 0.75f;
+    public static final float RIDE_HEIGHT = 0.19f, BALL_HEIGHT = 0.1875f;
 
     /** Third-person model: lean with the stick, squash on landing. */
     public static void applyModelPose(PoseStack pose, float[] p) {
@@ -93,23 +93,11 @@ public final class PogoClient {
     // Rider pose: both hands on the handlebar in front of the hips, legs straight on the foot pegs.
     public static float armPitch = -0.45f, armYaw = 0f, legSpread = 0.06f;
 
-    // Ball rider: right arm (holding the ball's item model) stuck straight out, left arm flailing.
-    public static float ballArm = 1.2f;
-
-    /** Puts a model's arms and legs in the riding pose. charge squashes the arms down a bit. */
-    public static void poseRider(ModelPart rightArm, ModelPart leftArm, ModelPart rightLeg, ModelPart leftLeg, float charge, boolean ball, float age) {
+    /** Puts a model in the riding pose: hands on the handlebar and feet on the pegs, or hugging the ball. */
+    public static void poseRider(ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm,
+                                 ModelPart rightLeg, ModelPart leftLeg, float charge, boolean ball, float age) {
         if (ball) {
-            // The right arm carries the ball's model under the feet, so it must not move. The left one panics.
-            rightArm.xRot = 0f;
-            rightArm.yRot = 0f;
-            rightArm.zRot = ballArm;
-            leftArm.xRot = (float) Math.sin(age * 0.9f) * 0.5f;
-            leftArm.yRot = 0f;
-            leftArm.zRot = -ballArm - 0.3f - (float) Math.sin(age * 0.6f) * 0.6f;
-            rightLeg.xRot = leftLeg.xRot = 0f;
-            rightLeg.yRot = leftLeg.yRot = 0f;
-            rightLeg.zRot = 0.02f;
-            leftLeg.zRot = -0.02f;
+            poseBallRider(head, body, rightArm, leftArm, rightLeg, leftLeg, charge, age);
             return;
         }
         float pitch = armPitch + charge * 0.25f;
@@ -125,6 +113,31 @@ public final class PogoClient {
         leftLeg.xRot = 0f;
         leftLeg.yRot = 0f;
         leftLeg.zRot = -legSpread;
+    }
+
+    /**
+     * Ball rider: leaning forward over the big ball like a sneak, arms wrapped around its top, legs
+     * straddling it. The right arm carries the ball's item model (solved in tools/gen_model.py), so its
+     * angles must match BALL_DISPLAY there; the left arm mirrors it. Only the legs kick.
+     */
+    public static void poseBallRider(ModelPart head, ModelPart body, ModelPart rightArm, ModelPart leftArm,
+                                     ModelPart rightLeg, ModelPart leftLeg, float charge, float age) {
+        body.xRot = 0.5f;
+        body.y = 3.2f;
+        head.y = 4.2f;
+        rightArm.y = leftArm.y = 5.2f;
+        rightArm.xRot = leftArm.xRot = -0.8f;
+        rightArm.yRot = leftArm.yRot = 0f;
+        rightArm.zRot = 0.4f;
+        leftArm.zRot = -0.4f;
+        float kick = (float) Math.sin(age * 0.35f) * 0.12f;
+        rightLeg.z = leftLeg.z = 4.0f;
+        rightLeg.y = leftLeg.y = 12.2f;
+        rightLeg.xRot = -0.35f - charge * 0.3f + kick;
+        leftLeg.xRot = -0.35f - charge * 0.3f - kick;
+        rightLeg.yRot = leftLeg.yRot = 0f;
+        rightLeg.zRot = 1.05f;
+        leftLeg.zRot = -1.05f;
     }
 
     /** Charge used to pose a rider; only the local player has one. */
