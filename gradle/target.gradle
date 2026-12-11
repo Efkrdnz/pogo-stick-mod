@@ -12,6 +12,12 @@ version = "${rootProject.property("mod_version")}+${mc}-${loader}"
 group = rootProject.property("mod_group")
 base.archivesName = "goofypogo"
 
+// Upload-ready jar name: goofypogo<mc version><loader>, e.g. goofypogo1.21.1F.jar (F = Fabric, Fg = Forge, NF = NeoForge).
+def loaderTag = [fabric: "F", forge: "Fg", neoforge: "NF"][loader]
+afterEvaluate {
+    tasks.named("remapJar") { archiveFileName = "goofypogo${mc}${loaderTag}.jar" }
+}
+
 repositories {
     maven { url = "https://maven.fabricmc.net/" }
     maven { url = "https://maven.neoforged.net/releases/" }

@@ -117,10 +117,11 @@ Requires JDK 21.
 ```bash
 ./gradlew build                    # every target
 ./gradlew build -Ptargets=1.21.1-fabric,1.20.1-forge   # just some
-./gradlew collectJars              # copy all jars into build/dist
+./gradlew collectJars              # build every target and copy the jars into build/dist
 ```
 
-Jars land in `targets/<version>-<loader>/build/libs/`.
+Jars land in `targets/<version>-<loader>/build/libs/`, named `goofypogo<mc version><loader>.jar`
+(F = Fabric, Fg = Forge, NF = NeoForge), e.g. `goofypogo1.21.1F.jar`.
 
 ### Running a dev client
 
