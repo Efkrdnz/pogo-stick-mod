@@ -1,93 +1,78 @@
 # Goofy Pogo
 
-**Strap a cursed spring to your feet.** Pick up a pogo stick and you are on it. No more walking. You lean, you
-boing, you wall-jump up chimneys, you stomp pigs into orbit. Then you do it again.
+Adds pogo sticks to Minecraft. Hold one and you're on it: you can't walk anymore, you bounce. You lean to steer,
+charge up big jumps, kick off walls and land on mobs to send them flying.
 
-<!-- GIF: bouncing around on the pogo stick -->
 ![Bouncing around on the pogo stick](GIF_LINK_POGO)
 
-The movement is inspired by the physics rage game *Unnamed Pogo Game*: your lean is your launch direction,
-momentum carries through every bounce, and timing is everything. It's hard to control, and very funny when it goes wrong.
+The movement is inspired by Unnamed Pogo Game. Whichever way you're leaning is the way you launch, you keep your
+speed between bounces, and it takes some practice before you stop crashing into things.
 
----
+## Controls
 
-## 🦘 How to pogo
-
-Just **hold a pogo stick** (either hand). Landing bounces you automatically.
+Hold a pogo stick in either hand and you start bouncing. Every landing bounces you again on its own.
 
 | Key | What it does |
 |-----|--------------|
-| **W A S D** | Bend forward, left, back, right. The stick keeps tipping the way it leans, so catch it! |
-| **Hold Space** | Squash the spring. Let go to launch, or it fires by itself after 3 seconds at full power. |
-| **Land holding Space, release instantly** | **PERFECT!** Keep all your landing energy plus a bonus. |
-| **Ctrl** | Careful little hops for precise footing. |
-| **Right click** | HONK the clown horn. Nearby mobs jump in fright. |
-| **Left click** | Show or hide the lean bubble. You never break blocks by accident while bouncing. |
+| W A S D | Lean forward, left, back and right. The stick keeps tipping the way it leans, so you have to correct it. |
+| Hold Space | Compress the spring. Let go to jump, or it lets go on its own after 3 seconds at full power. |
+| Space on landing, released right away | A perfect bounce: you keep your landing speed and get a bit extra. |
+| Ctrl | Small, careful hops. |
+| Right click | Honk the horn. Mobs nearby jump. |
+| Left click | Show or hide the lean indicator. It never breaks blocks while you hold a pogo stick. |
 
-### Wall jumps 🧱
+To wall jump, lean away from a wall as you hit it and you'll kick off it, up and away. Switch your lean before
+you hit the opposite wall and you can climb a narrow shaft by bouncing back and forth.
 
-Hit a wall while **bending away from it** and the stick kicks off: you fly up and away. Swing your lean the
-other way before the next wall and you can **zigzag up between two walls**, as high as you dare.
+## Pogo sticks
 
----
+There are four, made from copper, iron, gold or diamond. Better materials jump higher. Gold jumps as high as iron
+but charges faster, the same way gold tools mine faster.
 
-## 🛠️ Four pogo sticks
-
-Better material, bigger boing. Gold jumps like iron but **charges way faster**, just like gold tools mine faster.
-
-| Stick | Jump power | Full charge |
-|-------|-----------:|------------:|
+| Stick | Jump power | Time to full charge |
+|-------|-----------:|--------------------:|
 | Copper | 80% | 3.0 s |
 | Iron | 100% | 3.0 s |
 | Golden | 100% | 1.7 s |
 | Diamond | 130% | 2.4 s |
 
-<!-- RECIPE: pogo stick (material on top row and bottom middle, string + slime ball + string in the middle row) -->
 ![Pogo stick recipe](RECIPE_IMAGE_POGO)
 
----
+## Bouncy ball
 
-## 🔴 The Bouncy Ball
+A big rubber ball you sit on and hug. It bounces higher than any of the sticks and loses less height each time,
+but charging doesn't add much. Right click squeaks instead of honking.
 
-A big glossy ball you hug and bounce on. It **bounces higher than any stick** and loses less height on every
-landing, but charging barely helps. It's for bouncing around, not for big charged jumps. It squeaks instead of honking.
-
-<!-- GIF: bouncing around on the bouncy ball -->
 ![Bouncing around on the bouncy ball](GIF_LINK_BALL)
 
-<!-- RECIPE: bouncy ball (slime block surrounded by leather on four sides) -->
 ![Bouncy ball recipe](RECIPE_IMAGE_BALL)
 
-Make it yours:
+It's red to start with, and you can change it:
 
-- 🎨 **Dye it** any colour, like leather armour.
-- ✨ **Make it glow:** craft it with a **glow ink sac** and it stands out in the dark. Craft it with **paper** to turn the glow off.
-- 🌈 **Name it `jeb_`** in an anvil and it cycles through the rainbow.
+- Dye it any colour in a crafting grid, the same way as leather armour.
+- Craft it with a glow ink sac to make it glow in the dark. Craft it with paper to turn the glow off.
+- Rename it `jeb_` in an anvil and it cycles through the rainbow.
 
----
+## Other stuff
 
-## 🤪 The goofy parts
+- Land on a mob or player and they get launched into the air.
+- Slime blocks bounce you higher, beds bounce you a lot higher, honey slows you down.
+- Combo counter and pop-up text when you do something good (or stupid).
+- Cartoon sound effects: boings, a clown horn, squeaks, and a creaking spring while you charge.
+- In first person the camera tilts with the stick.
+- While you're on a pogo stick, the XP bar is replaced by a bar showing your charge and how high you got.
+- You take no fall damage while you're on a pogo stick.
+- You can't fall over. Lean as far as you want and you'll just launch that way.
 
-- **Stomping:** land on a mob or player and they get launched into the sky with a squeak and a *wheee*.
-- **Bouncy blocks:** slime gives extra boing, beds give a LOT (*MOM SAID NO JUMPING ON THE BED*), honey is sticky.
-- **Shouty popups and combos:** `SPROING!`, `GOOMBA'D`, `TO THE MOON`, `PINBALL MODE`, `SPRING GO BRRR`…
-- **Cartoon sounds:** boings, a clown horn, rubber squeaks, a creaking spring as you charge.
-- **Camera tilt:** in first person the view rolls with the stick, so you *feel* yourself tipping.
-- **Pink pogo bar:** replaces your XP bar while you ride, showing your charge and how high you went.
-- **No fall damage** while you're on the pogo. The spring takes it.
-- **No falling over:** lean as far as you like, you just launch that way.
-
----
-
-## 📦 Versions
+## Versions
 
 | Minecraft | Fabric | Forge | NeoForge |
 |-----------|:------:|:-----:|:--------:|
-| 1.21.11 | ✅ | | ✅ |
-| 1.21.1 | ✅ | | ✅ |
-| 1.20.1 | ✅ | ✅ | |
+| 1.21.11 | Yes | | Yes |
+| 1.21.1 | Yes | | Yes |
+| 1.20.1 | Yes | Yes | |
 
-- Fabric needs **Fabric API**.
-- Install the mod on **both the server and the client**.
+The Fabric version needs Fabric API. Install the mod on both the server and the client.
 
-Every physics number (bounce power, lean speed, wall jump strength and more) can be tweaked in `config/goofypogo.json`.
+All the physics values (bounce strength, how fast you lean, wall jump strength and so on) can be changed in
+`config/goofypogo.json`.
