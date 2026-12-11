@@ -16,6 +16,12 @@ repositories {
     maven { url = "https://maven.fabricmc.net/" }
     maven { url = "https://maven.neoforged.net/releases/" }
     maven { url = "https://maven.minecraftforge.net/" }
+    if (rootProject.hasProperty("devauth")) {
+        exclusiveContent {
+            forRepository { maven { url = "https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1" } }
+            filter { includeGroup "me.djtheredstoner" }
+        }
+    }
 }
 
 loom {
@@ -28,6 +34,15 @@ loom {
     runs {
         configureEach {
             ideConfigGenerated(false)
+        }
+        // -Pdevauth logs the dev client into your own Minecraft account (name, skin, online servers) via DevAuth.
+        if (rootProject.hasProperty("devauth")) {
+            client {
+                vmArg "-Ddevauth.enabled=true"
+                // -Pdevauth=<name> picks another saved account; plain -Pdevauth uses "main".
+                def account = rootProject.property("devauth") as String
+                vmArg "-Ddevauth.account=${account ?: "main"}"
+            }
         }
         if (rootProject.hasProperty("devtest")) {
             client {
@@ -48,6 +63,10 @@ dependencies {
         forge "net.minecraftforge:forge:${mc}-${project.property("forge_version")}"
     } else if (loader == "neoforge") {
         neoForge "net.neoforged:neoforge:${project.property("neoforge_version")}"
+    }
+    if (rootProject.hasProperty("devauth")) {
+        def devauth = [fabric: "DevAuth-fabric", forge: "DevAuth-forge-latest", neoforge: "DevAuth-neoforge"][loader]
+        modRuntimeOnly "me.djtheredstoner:${devauth}:${rootProject.property("devauth_version")}"
     }
 }
 

@@ -122,6 +122,24 @@ Requires JDK 21.
 
 Jars land in `targets/<version>-<loader>/build/libs/`.
 
+### Running a dev client
+
+```bash
+./gradlew :1.21.1-fabric:runClient -Ptargets=1.21.1-fabric
+```
+
+That starts as an offline `Player###`. Add `-Pdevauth` to log in as your own Minecraft account, with your name and
+skin, using [DevAuth](https://github.com/DJtheRedstoner/DevAuth):
+
+```bash
+./gradlew :1.21.1-fabric:runClient -Ptargets=1.21.1-fabric -Pdevauth
+```
+
+The first time, the log prints `OAuth URL, open this in a browser` with a link: open it, sign in with Microsoft,
+and the game carries on. The login is saved in DevAuth's config folder (on Linux,
+`~/.config/devauth/`), so later launches skip it. `-Pdevauth=<name>` keeps a second account under another name. DevAuth is only
+added to dev runs, never to the built jars.
+
 ### Project layout
 
 All targets compile from the same source tree. Each target picks the folders it needs:
